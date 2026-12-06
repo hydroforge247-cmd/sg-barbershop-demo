@@ -101,7 +101,6 @@ function drawEar(c){
   var AT=P('M-.03 .205C-.005 .155 .055 .14 .085 .165C.075 .21 .03 .23 -.03 .205Z');
   // cast shadow on the head behind and below, and the crease where the ear meets the head
   soft(c,.08,'rgba(70,28,18,.42)',function(c){c.translate(.06,.04);c.fill(O)});
-  soft(c,.03,'rgba(80,32,22,.35)',function(c){c.lineWidth=.035;c.beginPath();c.moveTo(-.2,-.27);c.bezierCurveTo(-.225,-.1,-.22,.15,-.15,.29);c.stroke()});
   // skin of the ear: front like the cheek, warmer and pinker towards the thin back edge (light passing through)
   var g=c.createLinearGradient(-.21,-.1,.3,.1);g.addColorStop(0,'#e0a587');g.addColorStop(.6,'#d8977a');g.addColorStop(1,'#cc7a62');c.fillStyle=g;c.fill(O);
   c.save();c.clip(O);
@@ -131,7 +130,6 @@ function drawEar(c){
   soft(c,.026,'rgba(236,182,156,.25)',function(c){c.lineWidth=.03;c.lineCap='round';c.beginPath();c.moveTo(-.2,-.2);c.bezierCurveTo(-.14,-.125,-.07,-.1,.02,-.085);c.stroke()});
   soft(c,.018,'rgba(30,8,5,.85)',function(c){c.beginPath();c.ellipse(-.125,.075,.032,.048,.1,0,Math.PI*2);c.fill()});   // canal
   // the tragus flap in front of the canal: lit, with its shadow falling into the bowl
-  soft(c,.025,'rgba(70,22,14,.55)',function(c){c.translate(.03,.01);c.fill(TR)});
   var tg=c.createLinearGradient(-.21,0,-.14,0);tg.addColorStop(0,'#e7ad8f');tg.addColorStop(1,'#c8846a');
   c.save();c.shadowColor='rgba(0,0,0,0)';c.fillStyle=tg;soft(c,.018,'rgba(214,150,122,.9)',function(c){c.fill(TR)});c.restore();
   soft(c,.016,'rgba(255,230,212,.25)',function(c){c.lineWidth=.012;c.beginPath();c.moveTo(-.2,.02);c.bezierCurveTo(-.205,.07,-.205,.12,-.195,.15);c.stroke()});
@@ -319,8 +317,8 @@ function runPlan(P){plan={P:P,i:0,t0:performance.now(),from:{x:CL.x,y:CL.y}};CL.
 var finished=false,lastChk=0,pop=null;
 function popHide(){if(pop)pop.classList.remove('on')}
 function checkDone(force){var n=performance.now();if(finished||(!force&&n-lastChk<250))return;lastChk=n;var todo=0,left=0;
-  for(var i=0;i<SIDE.length;i++){var q=SIDE[i],t=target(q.h);if(t>=9||q.max<=t+.002)continue;todo++;if(q.L>t+.004)left++}
-  if(todo&&left/todo<.08){finished=true;if(!pop){pop=D.createElement('div');pop.className='clean-pop';pop.setAttribute('role','status');pop.textContent='Clean shave.';stage.appendChild(pop)}
+  for(var i=0;i<SIDE.length;i++){var q=SIDE[i],t=target(q.h);if(t>=9||q.max<=t+.002||q.x<.1||q.x>.86)continue;   // only hair you can see and reach countstodo++;if(q.L>t+.004)left++}
+  if(todo&&left/todo<.12){finished=true;if(!pop){pop=D.createElement('div');pop.className='clean-pop';pop.setAttribute('role','status');pop.textContent='Clean shave.';stage.appendChild(pop)}
     pop.classList.add('on');try{if(navigator.vibrate)navigator.vibrate([20,60,20,60,40])}catch(_){}setTimeout(popHide,2200)}}
 var vibeT=0;function vibeOn(){if(muted||!navigator.vibrate)return;var p=[];for(var i=0;i<40;i++)p.push(22,14);try{navigator.vibrate(p)}catch(_){}clearInterval(vibeT);vibeT=setInterval(function(){if(drag)try{navigator.vibrate(p)}catch(_){}},1300)}
 function vibeOff(){clearInterval(vibeT);try{if(navigator.vibrate)navigator.vibrate(0)}catch(_){}}
