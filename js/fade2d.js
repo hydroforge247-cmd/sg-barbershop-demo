@@ -381,7 +381,9 @@ function move(e){if(!drag||e.pointerId!==drag.id)return;var m0=performance.now()
   cutNow=false;for(var i=0;i<es.length;i++){var p=toUnits(es[i]),nx=Math.max(-.05,Math.min(1.02,p.x+drag.ox)),ny=Math.max(.1,Math.min(1.06,p.y+drag.oy));sweep(CL.x,CL.y,nx,ny);CL.x=nx;CL.y=ny}
   if(cutNow){cutNow=false;crunch();drag.cut=true;}
   checkDone(false);var mt=performance.now()-m0;PF.mm+=mt;PF.m=Math.max(PF.m,mt);dirty=true;kick()}
-function drop(e){if(!drag||e.pointerId!==drag.id)return;drag=null;humOff();vibeOff();checkDone(true);runPlan([{x:REST.x,y:REST.y,cut:false,d:520}])}
+var armed=false;
+function switchOn(){armed=true;humOn();vibeOn();setTimeout(function(){if(!drag){humOff();vibeOff()}},650)}
+function drop(e){if(!drag||e.pointerId!==drag.id)return;if(!armed&&!drag.cut&&e.pointerType!=='mouse'){drag=null;switchOn();runPlan([{x:REST.x,y:REST.y,cut:false,d:520}]);return}armed=true;drag=null;humOff();vibeOff();checkDone(true);runPlan([{x:REST.x,y:REST.y,cut:false,d:520}])}
 
 /* ---------- clipper sound: a quiet motor hum while held, only after the visitor grabs them (never autoplays) ---------- */
 var AC=null,hum=null,mot=[],crGain=null,lastCr=0,muted=false;try{muted=localStorage.getItem('sg-mute')==='1'}catch(_){}
