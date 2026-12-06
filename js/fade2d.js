@@ -365,27 +365,44 @@ function grab(e,fromCanvas){
   drag={id:e.pointerId,ox:fromCanvas?0:CL.x-p.x,oy:fromCanvas?0:CL.y-p.y};
   if(fromCanvas){CL.x=p.x;CL.y=p.y}
   try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
-  CL.run=true;CL.lift=0;cutNow=false;humOn();kick();e.preventDefault();
+  CL.run=true;CL.lift=0;cutNow=false;humOn();try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}kick();e.preventDefault();
 }
 grip.addEventListener('pointerdown',function(e){grab(e,false)});
 cv.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')grab(e,true)});   // a mouse can take them anywhere on the head
 function move(e){if(!drag||e.pointerId!==drag.id)return;var m0=performance.now();
   // phones batch fast touch moves: cut along every coalesced sample, and sweep the whole path between them
   var es=e.getCoalescedEvents&&e.getCoalescedEvents();if(!es||!es.length)es=[e];
-  for(var i=0;i<es.length;i++){var p=toUnits(es[i]),nx=Math.max(-.05,Math.min(1.02,p.x+drag.ox)),ny=Math.max(.1,Math.min(1.06,p.y+drag.oy));sweep(CL.x,CL.y,nx,ny);CL.x=nx;CL.y=ny}
-  if(cutNow&&!drag.cut){drag.cut=true;try{if(navigator.vibrate)navigator.vibrate([18,40,14])}catch(_){}}
+  cutNow=false;for(var i=0;i<es.length;i++){var p=toUnits(es[i]),nx=Math.max(-.05,Math.min(1.02,p.x+drag.ox)),ny=Math.max(.1,Math.min(1.06,p.y+drag.oy));sweep(CL.x,CL.y,nx,ny);CL.x=nx;CL.y=ny}
+  if(cutNow){cutNow=false;crunch();if(!drag.cut){drag.cut=true;try{if(navigator.vibrate)navigator.vibrate([30,30,22])}catch(_){}}}
   var mt=performance.now()-m0;PF.mm+=mt;PF.m=Math.max(PF.m,mt);dirty=true;kick()}
 function drop(e){if(!drag||e.pointerId!==drag.id)return;drag=null;humOff();runPlan([{x:REST.x,y:REST.y,cut:false,d:520}])}
 
 /* ---------- clipper sound: a quiet motor hum while held, only after the visitor grabs them (never autoplays) ---------- */
-var AC=null,hum=null,muted=false;try{muted=localStorage.getItem('sg-mute')==='1'}catch(_){}
-function humOn(){if(muted)return;try{
-  if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();hum=AC.createGain();hum.gain.value=0;
-    var lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.Q.value=.7;lp.connect(hum);hum.connect(AC.destination);
-    [['sawtooth',128,.5],['square',256,.08],['triangle',384,.12],['sawtooth',131,.25]].forEach(function(o){var n=AC.createOscillator(),g=AC.createGain();n.type=o[0];n.frequency.value=o[1];g.gain.value=o[2];n.connect(g);g.connect(lp);n.start()})}
-  if(AC.state==='suspended')AC.resume();var t=AC.currentTime;hum.gain.cancelScheduledValues(t);hum.gain.setTargetAtTime(.045,t,.04)}catch(_){}}
-function humOff(){if(!hum)return;var t=AC.currentTime;hum.gain.cancelScheduledValues(t);hum.gain.setTargetAtTime(0,t,.05);
-  setTimeout(function(){if(!drag&&AC.state==='running')AC.suspend()},500)}
+var AC=null,hum=null,mot=[],crGain=null,lastCr=0,muted=false;try{muted=localStorage.getItem('sg-mute')==='1'}catch(_){}
+// clipper sound, built from what real clippers sound like on a phone speaker: a 120 Hz magnetic-motor buzz with strong upper harmonics,
+// blade chatter (noise pulsed at the motor rate), a spin-up/spin-down, and a dry crunch while hair is actually being cut.
+function ensureAC(){if(AC||muted)return AC;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
+  hum=AC.createGain();hum.gain.value=0;var hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=170;
+  var pk=AC.createBiquadFilter();pk.type='peaking';pk.frequency.value=1250;pk.Q.value=1.2;pk.gain.value=7;
+  var lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;hum.connect(hp);hp.connect(pk);pk.connect(lp);lp.connect(AC.destination);
+  [['sawtooth',1,.55],['square',2,.16],['sawtooth',3.01,.12]].forEach(function(o){var n=AC.createOscillator(),g=AC.createGain();n.type=o[0];n.frequency.value=120*o[1];g.gain.value=o[2];n.connect(g);g.connect(hum);n.start();mot.push([n,o[1]])});
+  var nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=nb.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  var ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;var bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3400;bp.Q.value=.9;
+  var chat=AC.createGain();chat.gain.value=.18;var lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=120;lg.gain.value=.16;lfo.connect(lg);lg.connect(chat.gain);
+  ns.connect(bp);bp.connect(chat);chat.connect(hum);
+  var bp2=AC.createBiquadFilter();bp2.type='bandpass';bp2.frequency.value=2300;bp2.Q.value=.7;crGain=AC.createGain();crGain.gain.value=0;ns.connect(bp2);bp2.connect(crGain);crGain.connect(hum);
+  ns.start();lfo.start();return AC}
+function spin(hz,t,k){mot.forEach(function(m){m[0].frequency.setTargetAtTime(hz*m[1],t,k)})}
+function humOn(){if(muted)return;try{if(!ensureAC())return;if(AC.state==='suspended')AC.resume();var t=AC.currentTime;
+  spin(88,t,.001);spin(120,t+.02,.07);hum.gain.cancelScheduledValues(t);hum.gain.setTargetAtTime(.2,t,.03)}catch(_){}}
+function humOff(){if(!hum)return;var t=AC.currentTime;spin(70,t,.12);hum.gain.cancelScheduledValues(t);hum.gain.setTargetAtTime(0,t,.09);
+  setTimeout(function(){if(!drag&&AC.state==='running')AC.suspend()},900)}
+function crunch(){if(!crGain||muted)return;var n=performance.now();if(n-lastCr<55)return;lastCr=n;var t=AC.currentTime;
+  crGain.gain.cancelScheduledValues(t);crGain.gain.setValueAtTime(.55,t);crGain.gain.setTargetAtTime(0,t+.01,.035)}
+// phones only allow sound and vibration after a real tap (a finger going down is not one), so unlock both on the first tap anywhere
+function unlock(){try{if(ensureAC()&&AC.state==='suspended')AC.resume().then(function(){if(!drag)AC.suspend()})}catch(_){}
+  ["touchend","pointerup","click","keydown"].forEach(function(ev){D.removeEventListener(ev,unlock,true)})}
+["touchend","pointerup","click","keydown"].forEach(function(ev){D.addEventListener(ev,unlock,true)});
 var muteB=D.getElementById('fadeMute');
 function muteSay(){if(muteB){muteB.setAttribute('aria-pressed',muted);muteB.textContent=muted?'Sound off':'Sound on'}}
 if(muteB){muteSay();muteB.addEventListener('click',function(){muted=!muted;try{localStorage.setItem('sg-mute',muted?'1':'0')}catch(_){}if(muted)humOff();muteSay()})}
