@@ -317,7 +317,7 @@ function runPlan(P){plan={P:P,i:0,t0:performance.now(),from:{x:CL.x,y:CL.y}};CL.
 var finished=false,lastChk=0,pop=null;
 function popHide(){if(pop)pop.classList.remove('on')}
 function checkDone(force){var n=performance.now();if(finished||(!force&&n-lastChk<250))return;lastChk=n;var todo=0,left=0;
-  for(var i=0;i<SIDE.length;i++){var q=SIDE[i],t=target(q.h);if(t>=9||q.max<=t+.002||q.x<.1||q.x>.86)continue;   // only hair you can see and reach countstodo++;if(q.L>t+.004)left++}
+  for(var i=0;i<SIDE.length;i++){var q=SIDE[i],t=target(q.h);if(t>=9||q.max<=t+.002||q.x<.1||q.x>.86)continue;   /* only hair you can see and reach counts */todo++;if(q.L>t+.004)left++}
   if(todo&&left/todo<.12){finished=true;if(!pop){pop=D.createElement('div');pop.className='clean-pop';pop.setAttribute('role','status');pop.textContent='Clean shave.';stage.appendChild(pop)}
     pop.classList.add('on');try{if(navigator.vibrate)navigator.vibrate([20,60,20,60,40])}catch(_){}setTimeout(popHide,2200)}}
 var vibeT=0;function vibeOn(){if(muted||!navigator.vibrate)return;var p=[];for(var i=0;i<40;i++)p.push(22,14);try{navigator.vibrate(p)}catch(_){}clearInterval(vibeT);vibeT=setInterval(function(){if(drag)try{navigator.vibrate(p)}catch(_){}},1300)}
