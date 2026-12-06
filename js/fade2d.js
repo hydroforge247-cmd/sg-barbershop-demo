@@ -396,12 +396,11 @@ function spin(hz,t,k){mot.forEach(function(m){m[0].frequency.setTargetAtTime(hz*
 function humOn(){if(muted)return;try{if(!ensureAC())return;if(AC.state==='suspended')AC.resume();var t=AC.currentTime;
   spin(88,t,.001);spin(120,t+.02,.07);hum.gain.cancelScheduledValues(t);hum.gain.setTargetAtTime(.2,t,.03)}catch(_){}}
 function humOff(){if(!hum)return;var t=AC.currentTime;spin(70,t,.12);hum.gain.cancelScheduledValues(t);hum.gain.setTargetAtTime(0,t,.09);
-  setTimeout(function(){if(!drag&&AC.state==='running')AC.suspend()},900)}
+  }   // the audio stays awake (silent): phones would not always wake a suspended one from a drag
 function crunch(){if(!crGain||muted)return;var n=performance.now();if(n-lastCr<55)return;lastCr=n;var t=AC.currentTime;
   crGain.gain.cancelScheduledValues(t);crGain.gain.setValueAtTime(.55,t);crGain.gain.setTargetAtTime(0,t+.01,.035)}
 // phones only allow sound and vibration after a real tap (a finger going down is not one), so unlock both on the first tap anywhere
-function unlock(){try{if(ensureAC()&&AC.state==='suspended')AC.resume().then(function(){if(!drag)AC.suspend()})}catch(_){}
-  ["touchend","pointerup","click","keydown"].forEach(function(ev){D.removeEventListener(ev,unlock,true)})}
+function unlock(){try{if(ensureAC()&&AC.state==='suspended')AC.resume()}catch(_){}}   // stays on: any later tap wakes the audio again if the phone put it to sleep
 ["touchend","pointerup","click","keydown"].forEach(function(ev){D.addEventListener(ev,unlock,true)});
 var muteB=D.getElementById('fadeMute');
 function muteSay(){if(muteB){muteB.setAttribute('aria-pressed',muted);muteB.textContent=muted?'Sound off':'Sound on'}}

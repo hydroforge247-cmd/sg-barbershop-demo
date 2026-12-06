@@ -334,7 +334,7 @@ function drawLoader(t){
   var night=isNight(),prevShown=shown;shown+=(progress-shown)*.08;
   // needle only moves while the stitching advances, then rests and fades (Arne 6 Dec: it kept waving after the writing stopped)
   // r4: from 98.5% the needle is frozen in place and only fades; nothing moves up or down once the crest is done
-  if(shown<.93)nPh+=Math.min((shown-prevShown)*140,.22);nA+=((shown<.93?1:0)-nA)*.25;if(nA<.02)nA=0;if(progress>=1&&shown>.995)shown=1;
+  nA=shown<.9?1:0;   // the needle exists only while the crest is still being stitchedif(nA<.02)nA=0;if(progress>=1&&shown>.995)shown=1;
   $('#loaderNum').textContent=Math.round(shown*100);
   Lc.forEach(function(c,ci){
     var x=Lx[ci],W=c.width,Hh=c.height;x.setTransform(1,0,0,1,0,0);drawCloth(x,W,Hh,t,night);
@@ -349,7 +349,7 @@ function drawLoader(t){
       x.shadowColor='rgba(40,10,10,.45)';x.shadowBlur=3*(W/innerWidth);x.shadowOffsetY=1.5*(W/innerWidth);
       x.drawImage(stitch,mx,my,mw,mh);x.restore();
       // needle glint at the front
-      if(nA>.02){x.globalAlpha=nA;var gy=my+mh*(.5+.45*Math.sin(nPh)),gx=fx+(my+mh*1.2-gy)*(mh*.55)/(mh*1.4);
+      if(nA>.02){x.globalAlpha=nA;var gy=my+mh*(.5+.38*Math.sin(shown*Math.PI*5)),gx=fx+(my+mh*1.2-gy)*(mh*.55)/(mh*1.4);
         var q=W/innerWidth;x.lineCap='round';x.strokeStyle='rgba(70,70,74,.7)';x.lineWidth=2.4*q;x.beginPath();x.moveTo(gx-7*q,gy+13*q);x.lineTo(gx+7*q,gy-13*q);x.stroke();
         x.strokeStyle=night?'rgba(255,240,220,.9)':'rgba(255,255,255,.95)';x.lineWidth=1*q;x.beginPath();x.moveTo(gx-6*q,gy+11*q);x.lineTo(gx+6*q,gy-11*q);x.stroke();x.globalAlpha=1}
       // the seam: stitched line down the middle, unpicked top to bottom when leaving
