@@ -1,12 +1,12 @@
-/* Choose your fade: the side of a head in one 2D canvas. Nothing is cut until the visitor acts: drag the clippers up
-   the side and the chosen fade appears where they pass, or pick Low / Mid / High / Skin and the clippers do it.
+/* Choose your fade: the side of a head in one 2D canvas. Nothing is ever cut by itself: Low / Mid / High / Skin only
+   choose the fade (a guard line shows on the head); the visitor cuts by dragging the clippers up the side.
    Everything is drawn in head units (1 = canvas width). Skin, ear and cape are painted once; the hair is repainted
-   only when it changes; idle frames only move the clippers. Canvas 2D only (Huawei-safe), soft edges via shadow blur. */
+   at most once a frame and only around the cut; idle frames only move the clippers. Canvas 2D only (Huawei-safe). */
 (function(){
 'use strict';
 var D=document,H=D.documentElement,cv=D.getElementById('fadeCanvas');if(!cv)return;
 var stage=D.getElementById('fadeStage'),grip=D.getElementById('clipGrip');
-var cx=cv.getContext('2d'),AR=1.1,W=0,k=1,dpr=1,base=null,scene=null,hairDirty=true;
+var cx=cv.getContext('2d'),AR=1.1,W=0,k=1,dpr=1,base=null,scene=null,hairDirty=true,full=true,DR=null;
 function ready(){if(!window.__fadeReady){window.__fadeReady=true;dispatchEvent(new Event('fade-ready'))}}
 var night=function(){return H.classList.contains('is-night')};
 var rs=7;function rnd(){rs=(rs*16807)%2147483647;return rs/2147483647}
@@ -14,7 +14,7 @@ function hash(x,y){var n=(Math.imul(x,374761393)+Math.imul(y,668265263))|0;n=Mat
 
 /* ---------- head geometry (face to the left, cropped at the cheek) ---------- */
 var SK={x:.38,y:.58,rx:.54,ry:.45},RIDGE=.28;
-var HL=[[-.06,.47],[.10,.50],[.165,.655],[.215,.665],[.25,.56],[.33,.525],[.41,.55],[.45,.625],[.49,.78],[.56,.875],[.64,.925],[.76,.95],[.9,.95]];
+var HL=[[-.06,.47],[.10,.50],[.165,.655],[.215,.665],[.245,.535],[.33,.49],[.425,.53],[.45,.625],[.49,.78],[.56,.875],[.64,.925],[.76,.95],[.9,.95]];
 function hb(u){ // hairline (lowest point of hair) at u, Catmull-Rom through HL
   if(u<=HL[0][0])return HL[0][1];if(u>=HL[HL.length-1][0])return HL[HL.length-1][1];
   for(var i=0;i<HL.length-1;i++)if(u<=HL[i+1][0]){var p0=HL[Math.max(0,i-1)],p1=HL[i],p2=HL[i+1],p3=HL[Math.min(HL.length-1,i+2)],t=(u-p1[0])/(p2[0]-p1[0]),t2=t*t,t3=t2*t;
@@ -35,9 +35,9 @@ function target(h){var f=FADES[fade];if(h>=1||h>=f.s+BLEND)return 9;if(h<f.sk)re
   return MIDL+(GROW-MIDL)*Math.pow((h-f.s)/BLEND,1.4)}
 
 /* ---------- follicles ---------- */
-var F=[],GRID={},GS=.03;
+var F=[],GRID={},SG={},SIDE=[],TOP=[],GS=.03;   // SG/SIDE: hair a fade can cut; TOP: the length on top, never cut
 function build(){
-  F=[];GRID={};rs=7;var sp=W<600?.0052:.0044;
+  F=[];GRID={};SG={};SIDE=[];TOP=[];rs=7;var sp=W<600?.0052:.0044;
   for(var v=SK.y-SK.ry;v<1;v+=sp)for(var u=-.02;u<SK.x+SK.rx;u+=sp){
     var x=u+(rnd()-.5)*sp*.9,y=v+(rnd()-.5)*sp*.9;if(!inSkull(x,y))continue;var b=hb(x);if(y>b)continue;
     var h=(b-y)/Math.max(.05,b-RIDGE),top=h>=1;
@@ -53,7 +53,7 @@ function build(){
     var light=top?.5:.34;light+=(.5-x)*.3+(.55-y)*.25+(rnd()-.5)*.5;if(top)light+=.22*Math.max(0,1-Math.abs(y-(.25+x*.12)+(rnd()-.5)*.04)/.07);
     var f={x:x,y:y,h:h,c:Math.cos(a),s:Math.sin(a),curl:(rnd()-.5)*.3,b:Math.max(0,Math.min(6,Math.round(light*6))),
       max:(top?TOPL*(.82+rnd()*.3):GROW*(.7+rnd()*.45)),L:0};
-    f.L=f.max;F.push(f);var key=Math.floor(x/GS)+','+Math.floor(y/GS);(GRID[key]||(GRID[key]=[])).push(f);
+    f.L=f.max;F.push(f);var key=Math.floor(x/GS)+','+Math.floor(y/GS);(GRID[key]||(GRID[key]=[])).push(f);if(top)TOP.push(f);else{SIDE.push(f);(SG[key]||(SG[key]=[])).push(f)}
   }
 }
 
@@ -92,7 +92,7 @@ function drawSkin(c){
 function drawEar(c){
   // ear seen from the side, face to the left: rolled rim (helix) at the top and back, the Y ridge (antihelix) inside it,
   // the deep bowl (concha) with the canal, the small flap in front (tragus), the soft lobe. Light from the front, high.
-  c.save();c.translate(.345,.668);c.rotate(.12);c.scale(.27,.27);
+  c.save();c.translate(.345,.672);c.rotate(.14);c.scale(.31,.28);   // r4: wider (real ear ~.58 wide:tall), whole rim clear of the hair
   var P=function(d){return new Path2D(d)};
   var O=P('M-.19 -.28C-.17 -.45 -.04 -.53 .09 -.51C.23 -.49 .3 -.36 .29 -.17C.285 -.02 .23 .12 .17 .24C.13 .32 .13 .42 .08 .48C.03 .54 -.07 .53 -.11 .46C-.14 .41 -.13 .34 -.155 .28C-.2 .2 -.215 .07 -.205 -.04C-.2 -.14 -.21 -.22 -.19 -.28Z');
   var IN=P('M-.14 -.24C-.11 -.38 -.01 -.44 .09 -.43C.19 -.41 .23 -.31 .225 -.17C.22 -.04 .18 .07 .13 .17C.1 .22 .05 .26 0 .26C-.06 .26 -.12 .22 -.15 .15C-.17 .06 -.17 -.12 -.14 -.24Z');
@@ -115,9 +115,9 @@ function drawEar(c){
   var Y=function(c){c.lineCap='round';c.lineWidth=.07;c.beginPath();c.moveTo(.04,.2);c.bezierCurveTo(.12,.12,.165,0,.15,-.12);c.stroke();
     c.lineWidth=.05;c.beginPath();c.moveTo(.15,-.12);c.bezierCurveTo(.13,-.24,.08,-.31,.0,-.35);c.stroke();
     c.lineWidth=.042;c.beginPath();c.moveTo(.14,-.13);c.bezierCurveTo(.06,-.15,-.03,-.17,-.12,-.2);c.stroke()};
-  soft(c,.04,'rgba(100,36,26,.42)',function(c){c.translate(.026,.018);Y(c)});
-  soft(c,.04,'rgba(220,150,122,.75)',Y);
-  soft(c,.025,'rgba(255,226,206,.22)',function(c){c.translate(-.012,-.01);c.scale(1,1);c.globalAlpha=1;c.lineWidth=.02;Y(c)});
+  soft(c,.045,'rgba(100,36,26,.3)',function(c){c.translate(.026,.018);Y(c)});
+  soft(c,.045,'rgba(214,142,116,.42)',Y);
+  soft(c,.03,'rgba(255,226,206,.12)',function(c){c.translate(-.012,-.01);c.lineWidth=.02;Y(c)});
   // triangular dip between the two branches
   soft(c,.03,'rgba(116,44,32,.38)',function(c){c.beginPath();c.ellipse(.05,-.24,.055,.03,-.55,0,Math.PI*2);c.fill()});
   // the bowl: dark and deep, darkest low at the front where the canal opens; its back wall catches some light
@@ -127,8 +127,8 @@ function drawEar(c){
   c.restore();
   soft(c,.02,'rgba(120,44,30,.35)',function(c){c.lineWidth=.02;c.stroke(CO)});            // soft rim of the bowl
   // crus of the rim crossing the top of the bowl: lit on top, a shadow under it
-  soft(c,.025,'rgba(90,30,20,.38)',function(c){c.lineWidth=.03;c.lineCap='round';c.beginPath();c.moveTo(-.19,-.17);c.bezierCurveTo(-.13,-.1,-.06,-.075,.03,-.06);c.stroke()});
-  soft(c,.022,'rgba(236,182,156,.45)',function(c){c.lineWidth=.03;c.lineCap='round';c.beginPath();c.moveTo(-.2,-.2);c.bezierCurveTo(-.14,-.125,-.07,-.1,.02,-.085);c.stroke()});
+  soft(c,.03,'rgba(90,30,20,.26)',function(c){c.lineWidth=.03;c.lineCap='round';c.beginPath();c.moveTo(-.19,-.17);c.bezierCurveTo(-.13,-.1,-.06,-.075,.03,-.06);c.stroke()});
+  soft(c,.026,'rgba(236,182,156,.25)',function(c){c.lineWidth=.03;c.lineCap='round';c.beginPath();c.moveTo(-.2,-.2);c.bezierCurveTo(-.14,-.125,-.07,-.1,.02,-.085);c.stroke()});
   soft(c,.018,'rgba(30,8,5,.85)',function(c){c.beginPath();c.ellipse(-.125,.075,.032,.048,.1,0,Math.PI*2);c.fill()});   // canal
   // the tragus flap in front of the canal: lit, with its shadow falling into the bowl
   soft(c,.025,'rgba(70,22,14,.55)',function(c){c.translate(.03,.01);c.fill(TR)});
@@ -187,84 +187,123 @@ function drawCape(c){
   c.strokeStyle='rgba(120,108,96,.28)';c.lineWidth=.0016;c.beginPath();
   for(var u=-.08;u<.73;u+=.0065){var t=(u+.1)/.84,y=(1-t)*(1-t)*.985+2*(1-t)*t*1.0+t*t*1.035,j=hash(Math.round(u*1e4),5)*.008;c.moveTo(u,y-.01+j);c.lineTo(u+.0012,y+.009-j)}c.stroke();
 }
-var skinC=null;   // skin + ear + grain do not change with the theme: painted once per size
+var skinC=null,topC=null;   // skin + ear + grain do not change with the theme: painted once per size
 function drawBase(){
   if(!skinC||skinC.width!==cv.width){skinC=D.createElement('canvas');skinC.width=cv.width;skinC.height=cv.height;var s=skinC.getContext('2d');s.setTransform(k,0,0,k,0,0);
-    var t0=performance.now();drawSkin(s);drawEar(s);skinGrain(s);window.__grainMs=Math.round(performance.now()-t0)}
+    var t0=performance.now();drawSkin(s);drawEar(s);skinGrain(s);window.__grainMs=Math.round(performance.now()-t0);
+    topC=D.createElement('canvas');topC.width=cv.width;topC.height=cv.height;var tq=topC.getContext('2d');tq.setTransform(k,0,0,k,0,0);drawHair(tq,TOP)}
   base=D.createElement('canvas');base.width=cv.width;base.height=cv.height;var c=base.getContext('2d');c.drawImage(skinC,0,0);c.setTransform(k,0,0,k,0,0);drawCape(c);
-  hairDirty=true;
+  hairDirty=full=true;
 }
 
 /* ---------- strands ---------- */
 var tintC=null;
 var HAIR=['#0e0907','#150e0a','#1d140e','#271b13','#34251a','#463324','#5e4733'];
-function drawHair(c){
+function drawHair(c,A,P){   // P: the patch in canvas pixels [x,y,w,h], or none for the whole head
   var lw=Math.max(.7,W*.0019)/W,i,f,L;
   // under every follicle the skin darkens with the hair left on it: the fade grades in tone, not only in speckle
-  if(!tintC)tintC=D.createElement('canvas');tintC.width=Math.ceil(cv.width/4);tintC.height=Math.ceil(cv.height/4);var tc=tintC.getContext('2d');tc.setTransform(k/4,0,0,k/4,0,0);
-  var E=[0,.0005,.0012,.002,.003,.004,.0052,.0066,.0082,.0098,.0115,.014,1];
-  for(var q=0;q<E.length-1;q++){var t=Math.pow(Math.min(1,(E[q]+E[q+1])/2/.014),.75);if(q===E.length-2)t=1;
-    c.fillStyle='rgba('+Math.round(76-46*t)+','+Math.round(70-50*t)+','+Math.round(74-60*t)+','+(.06+.62*t).toFixed(3)+')';tc.fillStyle=c.fillStyle;tc.beginPath();
-    for(i=0;i<F.length;i++){f=F[i];if(f.L>=E[q]&&f.L<E[q+1])tc.rect(f.x-.004,f.y-.004,.008,.008)}tc.fill()}
-  c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(tintC,0,0,cv.width,cv.height);c.restore();
+  if(!tintC)tintC=D.createElement('canvas');var tw4=Math.ceil(cv.width/4),th4=Math.ceil(cv.height/4);if(tintC.width!==tw4||tintC.height!==th4){tintC.width=tw4;tintC.height=th4}
+  // tone squares and stubble are tiny: only follicles inside the patch matter for them; long strands reach in from further
+  var part=!!P,A1=A;if(part){var m=.009,qx0=P[0]/k-m,qy0=P[1]/k-m,qx1=(P[0]+P[2])/k+m,qy1=(P[1]+P[3])/k+m;A1=A.filter(function(f){return f.x>qx0&&f.x<qx1&&f.y>qy0&&f.y<qy1})}
+  P=P||[0,0,cv.width,cv.height];tintPx(tintC.getContext('2d'),A1,P,tw4,th4);
+  c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(tintC,P[0]/4,P[1]/4,P[2]/4,P[3]/4,P[0],P[1],P[2],P[3]);c.restore();
+  var A2=A;if(part)A2=A.filter(function(f){if(f.L<.0075)return false;var b=strandBox(f);return b[2]>qx0&&b[0]<qx1&&b[3]>qy0&&b[1]<qy1});   // strands that cross the patch
   // stubble: each cut hair is a short dark point lying with the growth
   c.lineCap='round';
   [[0,.0012,.0014,.12],[.0012,.004,0,.5],[.004,.0075,0,.72]].forEach(function(r){c.strokeStyle='#1b120c';c.globalAlpha=r[3];c.lineWidth=lw*1.15;c.beginPath();
-    for(i=0;i<F.length;i++){f=F[i];if(f.L<r[0]||f.L>=r[1])continue;L=Math.max(f.L,r[2]||.0026);c.moveTo(f.x,f.y);c.lineTo(f.x+f.c*L,f.y+f.s*L)}c.stroke()});
+    for(i=0;i<A1.length;i++){f=A1[i];if(f.L<r[0]||f.L>=r[1])continue;L=Math.max(f.L,r[2]||.0026);c.moveTo(f.x,f.y);c.lineTo(f.x+f.c*L,f.y+f.s*L)}c.stroke()});
   // under-layer: the same strands, thicker and dark, so grown hair reads as a body of hair with stranded edges
   c.lineWidth=lw*3.2;c.strokeStyle='#120c08';
   [[.024,.037,.45],[.037,1,1]].forEach(function(r){c.globalAlpha=r[2];c.beginPath();
-    for(i=0;i<F.length;i++){f=F[i];if(f.L<r[0]||f.L>=r[1])continue;L=f.L*.8;c.moveTo(f.x,f.y);c.quadraticCurveTo(f.x+f.c*L*.5-f.s*f.curl*L,f.y+f.s*L*.5+f.c*f.curl*L,f.x+f.c*L,f.y+f.s*L)}
+    for(i=0;i<A2.length;i++){f=A2[i];if(f.L<r[0]||f.L>=r[1])continue;L=f.L*.8;c.moveTo(f.x,f.y);c.quadraticCurveTo(f.x+f.c*L*.5-f.s*f.curl*L,f.y+f.s*L*.5+f.c*f.curl*L,f.x+f.c*L,f.y+f.s*L)}
     c.stroke()});
   c.lineWidth=lw;
   for(var b=0;b<7;b++){c.strokeStyle=HAIR[b];c.globalAlpha=b>4?.75:.9;c.beginPath();
-    for(i=0;i<F.length;i++){f=F[i];if(f.b!==b||f.L<.0075)continue;L=f.L;
+    for(i=0;i<A2.length;i++){f=A2[i];if(f.b!==b||f.L<.0075)continue;L=f.L;
       var ex=f.x+f.c*L,ey=f.y+f.s*L+L*L*1.2,mx=f.x+f.c*L*.5-f.s*f.curl*L,my=f.y+f.s*L*.5+f.c*f.curl*L;
       c.moveTo(f.x,f.y);c.quadraticCurveTo(mx,my,ex,ey)}
     c.stroke()}
   c.globalAlpha=1;
 }
+var TB=null;
+function tintPx(tc,A,P,tw4,th4){
+  // the skin tone under the hair, at quarter size, written straight into pixels: each follicle a small square, one tone per
+  // length band (longer hair over shorter), squares in a band merge as one shape, edges weighted by area (same look as a path fill)
+  var E=[0,.0005,.0012,.002,.003,.004,.0052,.0066,.0082,.0098,.0115,.014,1],nb=E.length-1,s=k/4,hr=.004*s,q,i,f;
+  if(!TB){TB=[];for(q=0;q<nb;q++){var t=Math.pow(Math.min(1,(E[q]+E[q+1])/2/.014),.75);if(q===nb-1)t=1;TB.push([Math.round(76-46*t),Math.round(70-50*t),Math.round(74-60*t),+(.06+.62*t).toFixed(3)])}}
+  var x0=Math.max(0,Math.floor(P[0]/4)-1),y0=Math.max(0,Math.floor(P[1]/4)-1),w=Math.min(tw4,Math.ceil((P[0]+P[2])/4)+1)-x0,h=Math.min(th4,Math.ceil((P[1]+P[3])/4)+1)-y0;if(w<1||h<1)return;
+  var img=tc.createImageData(w,h),d=img.data,cov=new Float32Array(w*h),B=[];for(q=0;q<nb;q++)B.push([]);
+  for(i=0;i<A.length;i++){f=A[i];q=0;while(f.L>=E[q+1])q++;B[q].push(f)}
+  for(q=0;q<nb;q++){if(!B[q].length)continue;cov.fill(0);var lo=w*h,hi=-1;
+    for(i=0;i<B[q].length;i++){f=B[q][i];var px=f.x*s-x0,py=f.y*s-y0,ax=px-hr,bx=px+hr,ay=py-hr,by=py+hr;
+      for(var iy=Math.max(0,Math.floor(ay));iy<Math.min(h,Math.ceil(by));iy++){var oy=Math.min(by,iy+1)-Math.max(ay,iy);
+        for(var ix=Math.max(0,Math.floor(ax));ix<Math.min(w,Math.ceil(bx));ix++){var j=iy*w+ix;cov[j]+=oy*(Math.min(bx,ix+1)-Math.max(ax,ix));if(j<lo)lo=j;if(j>hi)hi=j}}}
+    var C=TB[q];for(j=lo;j<=hi;j++){var cv1=cov[j];if(cv1<=0)continue;var al=C[3]*(cv1>1?1:cv1),o=j*4,da=d[o+3]/255,oa=al+da*(1-al),m=da*(1-al);
+      d[o]=(C[0]*al+d[o]*m)/oa;d[o+1]=(C[1]*al+d[o+1]*m)/oa;d[o+2]=(C[2]*al+d[o+2]*m)/oa;d[o+3]=oa*255}}
+  tc.putImageData(img,x0,y0);
+}
+function strandBox(f){ // the box a strand covers now: root, bend and tip, plus the under-layer's width
+  var L=f.L,ex=f.x+f.c*L,ey=f.y+f.s*L+L*L*1.2,mx=f.x+f.c*L*.5-f.s*f.curl*L,my=f.y+f.s*L*.5+f.c*f.curl*L,e=.005;
+  return [Math.min(f.x,ex,mx)-e,Math.min(f.y,ey,my)-e,Math.max(f.x,ex,mx)+e,Math.max(f.y,ey,my)+e]}
+function near(R,m){ // follicles whose strands can reach into R (from the grid, not a scan of every follicle)
+  var A=[];for(var gx=Math.floor((R[0]-m)/GS);gx<=Math.floor((R[2]+m)/GS);gx++)for(var gy=Math.floor((R[1]-m)/GS);gy<=Math.floor((R[3]+m)/GS);gy++){var cl=SG[gx+','+gy];if(cl)for(var i=0;i<cl.length;i++)A.push(cl[i])}return A}
 function drawScene(){
-  if(!scene){scene=D.createElement('canvas')}scene.width=cv.width;scene.height=cv.height;
-  var t0=performance.now(),c=scene.getContext('2d');c.drawImage(base,0,0);c.setTransform(k,0,0,k,0,0);drawHair(c);hairDirty=false;window.__sceneMs=Math.round(performance.now()-t0);
+  // while cutting, only the patch around the blade is repainted: a strand reaches at most ~.11 from its root
+  if(!scene)scene=D.createElement('canvas');if(scene.width!==cv.width||scene.height!==cv.height){scene.width=cv.width;scene.height=cv.height;full=true}
+  var t0=performance.now(),c=scene.getContext('2d'),R=full||!DR?null:DR;   // DR already covers every cut strand as it was
+  c.save();c.setTransform(k,0,0,k,0,0);if(R){c.beginPath();c.rect(R[0],R[1],R[2]-R[0],R[3]-R[1]);c.clip()}
+  var P=null;if(R){var x0=Math.max(0,Math.floor(R[0]*k)),y0=Math.max(0,Math.floor(R[1]*k)),x1=Math.min(cv.width,Math.ceil(R[2]*k)),y1=Math.min(cv.height,Math.ceil(R[3]*k));P=[x0,y0,Math.max(1,x1-x0),Math.max(1,y1-y0)]}
+  c.setTransform(1,0,0,1,0,0);if(P)c.drawImage(base,P[0],P[1],P[2],P[3],P[0],P[1],P[2],P[3]);else c.drawImage(base,0,0);c.setTransform(k,0,0,k,0,0);drawHair(c,R?near(R,.065):SIDE,P);
+  c.setTransform(1,0,0,1,0,0);if(P)c.drawImage(topC,P[0],P[1],P[2],P[3],P[0],P[1],P[2],P[3]);else c.drawImage(topC,0,0);c.restore();
+  hairDirty=full=false;DR=null;window.__sceneMs=Math.round(performance.now()-t0);
 }
 
 /* ---------- clippers ---------- */
 var CL={x:.88,y:.86,a:-.16,lift:0,run:false},buzz=false;
-function drawClipper(t){
-  var on=CL.run||buzz,j=on?(Math.sin(t*1.9)*.0012):0;   // the motor hums: a tiny shiver while it runs
-  cx.save();cx.translate(CL.x+j,CL.y);cx.rotate(CL.a);
-  cx.shadowColor='rgba(0,0,0,'+(.35-CL.lift*.1)+')';cx.shadowBlur=(.025+CL.lift*.02)*k;cx.shadowOffsetX=(.012+CL.lift*.02)*k;cx.shadowOffsetY=(.016+CL.lift*.02)*k;
-  var bg=cx.createLinearGradient(-.075,0,.075,0);bg.addColorStop(0,'#101012');bg.addColorStop(.18,'#2c2d32');bg.addColorStop(.3,'#8d9098');bg.addColorStop(.38,'#3d3e44');bg.addColorStop(.8,'#1c1c1f');bg.addColorStop(1,'#0b0b0c');
+function drawClipper(now){
+  // matte black body, brushed gold housing and lever, a steel blade set with fine teeth; it shivers while the motor runs
+  var on=CL.run||buzz,fr=Math.floor(now/16),jx=on?(hash(fr,3)-.5)*.0022:0,jy=on?(hash(fr,7)-.5)*.0016:0;
+  cx.save();cx.translate(CL.x+jx,CL.y+jy);cx.rotate(CL.a);
+  cx.shadowColor='rgba(0,0,0,'+(.38-CL.lift*.1)+')';cx.shadowBlur=(.025+CL.lift*.02)*k;cx.shadowOffsetX=(.012+CL.lift*.02)*k;cx.shadowOffsetY=(.016+CL.lift*.02)*k;
+  var bg=cx.createLinearGradient(-.075,0,.075,0);bg.addColorStop(0,'#08080a');bg.addColorStop(.16,'#1d1d21');bg.addColorStop(.3,'#3b3c42');bg.addColorStop(.42,'#232327');bg.addColorStop(.85,'#141417');bg.addColorStop(1,'#060607');
   cx.fillStyle=bg;cx.beginPath();cx.roundRect(-.074,.09,.148,.44,[.02,.02,.05,.05]);cx.fill();
   cx.shadowColor='transparent';
-  var hg=cx.createLinearGradient(-.105,0,.105,0);hg.addColorStop(0,'#0c0c0e');hg.addColorStop(.3,'#45464d');hg.addColorStop(.5,'#16161a');hg.addColorStop(.9,'#2b2b30');hg.addColorStop(1,'#0c0c0e');
-  cx.fillStyle=hg;cx.beginPath();cx.moveTo(-.104,.026);cx.lineTo(.104,.026);cx.lineTo(.08,.1);cx.lineTo(-.08,.1);cx.closePath();cx.fill();
-  cx.fillStyle='#b0242e';cx.fillRect(-.05,.1,.006,.43);                                  // SG crimson line
-  cx.fillStyle='rgba(255,255,255,.08)';for(var r=0;r<9;r++)cx.fillRect(-.06,.36+r*.016,.12,.004);   // grip ridges
-  var lv=cx.createLinearGradient(0,.115,0,.13);lv.addColorStop(0,'#e7e9ec');lv.addColorStop(1,'#6d7179');cx.fillStyle=lv;cx.beginPath();cx.roundRect(-.11,.112,.04,.014,.006);cx.fill();  // taper lever
-  var n=24,tw=.2/n,off=on?Math.sin(t*2.3)*tw*.35:0;
-  cx.fillStyle='#5d6068';for(var i=0;i<n;i++)cx.fillRect(-.1+i*tw+off+tw*.2,-.006,tw*.55,.03);
-  var sg=cx.createLinearGradient(0,.004,0,.03);sg.addColorStop(0,'#eef0f3');sg.addColorStop(.35,'#9ca0a8');sg.addColorStop(.7,'#d4d7dc');sg.addColorStop(1,'#6d7179');
-  cx.fillStyle=sg;cx.fillRect(-.1,.006,.2,.022);
-  var tg=cx.createLinearGradient(0,-.012,0,.008);tg.addColorStop(0,'#f5f6f8');tg.addColorStop(1,'#8a8e96');cx.fillStyle=tg;
-  for(i=0;i<n;i++){cx.beginPath();cx.roundRect(-.1+i*tw+tw*.12,-.013,tw*.62,.021,[tw*.3,tw*.3,0,0]);cx.fill()}
+  var gold=function(x0,x1){var g=cx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'#3d2c0c');g.addColorStop(.22,'#a7802f');g.addColorStop(.4,'#f1d98f');g.addColorStop(.55,'#c39a42');g.addColorStop(.85,'#6e5119');g.addColorStop(1,'#2e2108');return g};
+  cx.fillStyle=gold(-.105,.105);cx.beginPath();cx.moveTo(-.104,.03);cx.lineTo(.104,.03);cx.lineTo(.08,.1);cx.lineTo(-.08,.1);cx.closePath();cx.fill();   // gold blade housing
+  cx.fillStyle='rgba(255,246,214,.35)';cx.fillRect(-.1,.03,.2,.004);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(-.08,.096,.16,.004);
+  cx.fillStyle=gold(-.074,.074);cx.fillRect(-.074,.1,.148,.012);                                  // gold collar
+  cx.fillStyle='#8f1d25';cx.fillRect(-.048,.12,.005,.4);                                          // SG crimson line
+  cx.fillStyle='rgba(255,255,255,.05)';for(var r=0;r<10;r++)cx.fillRect(-.06,.35+r*.016,.12,.005); // soft-touch grip ridges
+  cx.fillStyle='rgba(0,0,0,.35)';for(r=0;r<10;r++)cx.fillRect(-.06,.355+r*.016,.12,.003);
+  cx.fillStyle=gold(-.115,-.07);cx.beginPath();cx.roundRect(-.115,.112,.046,.016,.007);cx.fill();  // taper lever
+  // stationary blade: brushed steel with fine teeth, the cutter above it slides side to side while running
+  var n=40,tw=.2/n,i;
+  var sg=cx.createLinearGradient(0,.0,0,.03);sg.addColorStop(0,'#f2f4f6');sg.addColorStop(.3,'#a4a8b0');sg.addColorStop(.6,'#dfe2e6');sg.addColorStop(1,'#6b6f77');
+  cx.fillStyle=sg;cx.fillRect(-.1,.004,.2,.027);
+  cx.fillStyle='rgba(60,62,68,.5)';for(i=0;i<=n;i++)cx.fillRect(-.1+i*tw-.0004,.004,.0008,.012);
+  var tg=cx.createLinearGradient(0,-.014,0,.006);tg.addColorStop(0,'#fbfcfd');tg.addColorStop(1,'#80848c');cx.fillStyle=tg;
+  for(i=0;i<n;i++){cx.beginPath();cx.moveTo(-.1+i*tw+tw*.1,.005);cx.lineTo(-.1+i*tw+tw*.32,-.013);cx.lineTo(-.1+i*tw+tw*.58,-.013);cx.lineTo(-.1+i*tw+tw*.8,.005);cx.fill()}
+  var off=on?(hash(fr,11)-.5)*tw*.8:0;cx.fillStyle='#4a4d54';for(i=0;i<n-1;i++)cx.fillRect(-.094+i*tw+off+tw*.25,-.004,tw*.42,.012);
+  cx.fillStyle='#c9ccd2';[-.06,.06].forEach(function(x){cx.beginPath();cx.arc(x,.019,.0045,0,Math.PI*2);cx.fill()});            // blade screws
+  cx.fillStyle='#3a3c42';[-.06,.06].forEach(function(x){cx.fillRect(x-.003,.0185,.006,.001)});
   cx.restore();
 }
 
 /* ---------- cutting: everything under the blade line comes down to the fade's length there ---------- */
-var bits=[];
+var bits=[],cutNow=false,PF={r:0,m:0,mm:0};   // PF: worst render / input-handler ms during a drag (QA reads it)
 function cutAt(x,y){
   var ca=Math.cos(CL.a),sa=Math.sin(CL.a),hw=.1;
-  for(var gx=Math.floor((x-.12)/GS);gx<=Math.floor((x+.12)/GS);gx++)for(var gy=Math.floor((y-.12)/GS);gy<=Math.floor((y+.12)/GS);gy++){
-    var cell=GRID[gx+','+gy];if(!cell)continue;
+  for(var gx=Math.floor((x-.105)/GS);gx<=Math.floor((x+.105)/GS);gx++)for(var gy=Math.floor((y-.105)/GS);gy<=Math.floor((y+.105)/GS);gy++){
+    var cell=SG[gx+','+gy];if(!cell)continue;
     for(var i=0;i<cell.length;i++){var f=cell[i],dx=f.x-x,dy=f.y-y,al=dx*ca+dy*sa,ac=-dx*sa+dy*ca;
       if(Math.abs(al)>hw||ac<-.012||ac>.03)continue;
-      var t=target(f.h);if(f.L>t+1e-4){var gone=f.L-t;f.L=t;hairDirty=true;
-        if(gone>.008&&bits.length<260&&rnd()<.35)bits.push({x:f.x+f.c*t,y:f.y+f.s*t,c:f.c,s:f.s,l:Math.min(gone,.035),vx:(rnd()-.3)*.25,vy:-.05-rnd()*.15,a:0,va:(rnd()-.5)*6,t:0})}}
+      var t=target(f.h);if(f.L>t+1e-4){var gone=f.L-t,sb=strandBox(f);f.L=t;hairDirty=true;cutNow=true;
+        if(DR){if(sb[0]<DR[0])DR[0]=sb[0];if(sb[1]<DR[1])DR[1]=sb[1];if(sb[2]>DR[2])DR[2]=sb[2];if(sb[3]>DR[3])DR[3]=sb[3]}else DR=sb;
+        // cut hair sprays off the blade edge, then falls
+        if(gone>.006&&bits.length<320&&rnd()<.5){var bx=x+ca*al,by=y+sa*al;bits.push({x:bx,y:by-.008,c:f.c,s:f.s,l:Math.min(gone,.03),vx:(rnd()-.5)*.6+ca*al*2,vy:-.12-rnd()*.3,a:0,va:(rnd()-.5)*14,t:0})}}}
   }
 }
-function sweep(x0,y0,x1,y1){var d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/.006));for(var i=1;i<=n;i++)cutAt(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n)}
+function sweep(x0,y0,x1,y1){var d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/.02))   /* blade covers .042 deep: steps of .02 overlap */;for(var i=1;i<=n;i++)cutAt(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n)}
 function drawBits(dt){
   cx.lineCap='round';cx.lineWidth=Math.max(.85,W*.0024)/W;cx.strokeStyle='#1d140e';
   for(var i=bits.length-1;i>=0;i--){var b=bits[i];b.t+=dt;b.vy+=1.1*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;
@@ -274,23 +313,24 @@ function drawBits(dt){
   cx.globalAlpha=1;
 }
 
-/* ---------- motion: scripted passes (only after a chip tap), idle hover, regrowth ---------- */
-var REST={x:.88,y:.86},plan=null,grow=null,touched=false,idleT=0;
-function fadeTop(u){var b=hb(u);return b-Math.min(1,FADES[fade].s+BLEND)*(b-RIDGE)}
-function autoPlan(){ // one stroke per blade width, front to back; each rises from below the hairline and flicks out
-  var cols=[.07,.25,.43,.6,.73],P=[];
-  cols.forEach(function(u){var lo=0;for(var q=-.1;q<=.1;q+=.02)lo=Math.max(lo,hb(u+q));var y0=Math.min(1.0,lo+.04),y1=fadeTop(u)-.015;P.push({x:u,y:y0,cut:false,d:170},{x:u,y:y1,cut:true,d:520},{x:u+.035,y:y1-.035,cut:true,d:120})});
-  P.push({x:REST.x,y:REST.y,cut:false,d:380});return P;
-}
-function runPlan(P){plan={P:P,i:0,t0:performance.now(),from:{x:CL.x,y:CL.y}};CL.run=true;buzz=false;kick()}
+/* ---------- motion: clippers back to rest after a drag, idle hover, regrowth ---------- */
+var REST={x:.88,y:.86},plan=null,grow=null,touched=false,idleT=0,guardT=-1e9;
+function runPlan(P){plan={P:P,i:0,t0:performance.now(),from:{x:CL.x,y:CL.y}};CL.run=false;buzz=false;kick()}
 function regrow(){grow={t0:performance.now(),from:F.map(function(q){return q.L})}}
-function choose(f){fade=f;regrow();runPlan(autoPlan());say()}
+// a chip only chooses the fade and shows its guard line; it never cuts (Arne 7 Dec)
+function choose(f){fade=f;guardT=performance.now();say();dirty=true;kick()}
+function drawGuard(now){ // where the chosen fade blends out: a fine chalk line across the side of the head
+  var a=Math.max(0,1-(now-guardT)/3200)*.85;if(drag)a=Math.max(a,.3);if(a<=0)return;var s=Math.min(1,FADES[fade].s);
+  cx.save();cx.globalAlpha=a;cx.lineCap='round';cx.setLineDash([.012,.009]);cx.beginPath();
+  for(var u=-.04;u<=.84;u+=.01){var b=hb(u),v=b-s*(b-RIDGE);u===-.04?cx.moveTo(u,v):cx.lineTo(u,v)}
+  cx.strokeStyle='rgba(0,0,0,.5)';cx.lineWidth=.007;cx.stroke();cx.strokeStyle='#f4eee4';cx.lineWidth=.0035;cx.stroke();cx.restore();
+}
 var last=0,raf=0,visible=false,dirty=true;
 function kick(){if(!raf)raf=requestAnimationFrame(loop)}
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function loop(now){
   raf=0;var dt=Math.min(.05,(now-(last||now))/1000);last=now;var busy=false;
-  if(grow){var g=Math.min(1,(now-grow.t0)/420);F.forEach(function(q,i){q.L=grow.from[i]+(q.max-grow.from[i])*ease(g)});if(g>=1)grow=null;busy=true;dirty=hairDirty=true}
+  if(grow){var g=Math.min(1,(now-grow.t0)/420);F.forEach(function(q,i){q.L=grow.from[i]+(q.max-grow.from[i])*ease(g)});if(g>=1)grow=null;busy=true;dirty=hairDirty=full=true}
   if(plan&&!grow){var s=plan.P[plan.i],tt=Math.min(1,(now-plan.t0)/s.d),e=s.cut?tt:ease(tt),px=CL.x,py=CL.y;
     if(plan.i===0&&tt===0)plan.from={x:CL.x,y:CL.y};
     CL.x=plan.from.x+(s.x-plan.from.x)*e;CL.y=plan.from.y+(s.y-plan.from.y)*e;CL.lift=s.cut?0:.6;
@@ -303,14 +343,15 @@ function loop(now){
     buzz=idleT>1.2&&(idleT%3.4)<.6;busy=true;dirty=true}
   else buzz=false;
   if(drag)busy=true;
+  if(now-guardT<3300){busy=true;dirty=true}
   if(bits.length){busy=true;dirty=true}
-  if(dirty){render(now,dt);dirty=false}
+  if(dirty){var r0=performance.now();render(now,dt);dirty=false;if(drag){var rt=performance.now()-r0+PF.mm;PF.mm=0;PF.r=Math.max(PF.r,rt);if(PF.all)PF.all.push(rt)}}
   if(busy&&visible)kick();
 }
 function render(now,dt){
   if(!base)drawBase();if(hairDirty)drawScene();
   cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(scene,0,0);cx.setTransform(k,0,0,k,0,0);
-  drawBits(dt||0);drawClipper(now/16);
+  drawGuard(now);drawBits(dt||0);drawClipper(now);
   if(night()){cx.save();cx.globalCompositeOperation='source-atop';var g=cx.createRadialGradient(.9,.05,.05,.7,.4,1.1);g.addColorStop(0,'rgba(70,40,14,.06)');g.addColorStop(1,'rgba(14,8,5,.34)');cx.fillStyle=g;cx.fillRect(0,0,1,AR);cx.restore()}
   // the grip follows the clipper body so a finger can take it (page still scrolls everywhere else)
   var gx=(CL.x+Math.sin(-CL.a)*.17)*W,gy=(CL.y+Math.cos(CL.a)*.17)*W;grip.style.transform='translate('+(gx-48).toFixed(1)+'px,'+(gy-80).toFixed(1)+'px)';
@@ -324,13 +365,30 @@ function grab(e,fromCanvas){
   drag={id:e.pointerId,ox:fromCanvas?0:CL.x-p.x,oy:fromCanvas?0:CL.y-p.y};
   if(fromCanvas){CL.x=p.x;CL.y=p.y}
   try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
-  CL.run=true;CL.lift=0;kick();e.preventDefault();
+  CL.run=true;CL.lift=0;cutNow=false;humOn();kick();e.preventDefault();
 }
 grip.addEventListener('pointerdown',function(e){grab(e,false)});
 cv.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')grab(e,true)});   // a mouse can take them anywhere on the head
-function move(e){if(!drag||e.pointerId!==drag.id)return;var p=toUnits(e),nx=Math.max(-.05,Math.min(1.02,p.x+drag.ox)),ny=Math.max(.1,Math.min(1.06,p.y+drag.oy));
-  sweep(CL.x,CL.y,nx,ny);CL.x=nx;CL.y=ny;dirty=true;kick()}
-function drop(e){if(!drag||e.pointerId!==drag.id)return;drag=null;runPlan([{x:REST.x,y:REST.y,cut:false,d:520}])}
+function move(e){if(!drag||e.pointerId!==drag.id)return;var m0=performance.now();
+  // phones batch fast touch moves: cut along every coalesced sample, and sweep the whole path between them
+  var es=e.getCoalescedEvents&&e.getCoalescedEvents();if(!es||!es.length)es=[e];
+  for(var i=0;i<es.length;i++){var p=toUnits(es[i]),nx=Math.max(-.05,Math.min(1.02,p.x+drag.ox)),ny=Math.max(.1,Math.min(1.06,p.y+drag.oy));sweep(CL.x,CL.y,nx,ny);CL.x=nx;CL.y=ny}
+  if(cutNow&&!drag.cut){drag.cut=true;try{if(navigator.vibrate)navigator.vibrate([18,40,14])}catch(_){}}
+  var mt=performance.now()-m0;PF.mm+=mt;PF.m=Math.max(PF.m,mt);dirty=true;kick()}
+function drop(e){if(!drag||e.pointerId!==drag.id)return;drag=null;humOff();runPlan([{x:REST.x,y:REST.y,cut:false,d:520}])}
+
+/* ---------- clipper sound: a quiet motor hum while held, only after the visitor grabs them (never autoplays) ---------- */
+var AC=null,hum=null,muted=false;try{muted=localStorage.getItem('sg-mute')==='1'}catch(_){}
+function humOn(){if(muted)return;try{
+  if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();hum=AC.createGain();hum.gain.value=0;
+    var lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.Q.value=.7;lp.connect(hum);hum.connect(AC.destination);
+    [['sawtooth',128,.5],['square',256,.08],['triangle',384,.12],['sawtooth',131,.25]].forEach(function(o){var n=AC.createOscillator(),g=AC.createGain();n.type=o[0];n.frequency.value=o[1];g.gain.value=o[2];n.connect(g);g.connect(lp);n.start()})}
+  if(AC.state==='suspended')AC.resume();var t=AC.currentTime;hum.gain.cancelScheduledValues(t);hum.gain.setTargetAtTime(.045,t,.04)}catch(_){}}
+function humOff(){if(!hum)return;var t=AC.currentTime;hum.gain.cancelScheduledValues(t);hum.gain.setTargetAtTime(0,t,.05);
+  setTimeout(function(){if(!drag&&AC.state==='running')AC.suspend()},500)}
+var muteB=D.getElementById('fadeMute');
+function muteSay(){if(muteB){muteB.setAttribute('aria-pressed',muted);muteB.textContent=muted?'Sound off':'Sound on'}}
+if(muteB){muteSay();muteB.addEventListener('click',function(){muted=!muted;try{localStorage.setItem('sg-mute',muted?'1':'0')}catch(_){}if(muted)humOff();muteSay()})}
 [grip,cv].forEach(function(el){el.addEventListener('pointermove',move);el.addEventListener('pointerup',drop);el.addEventListener('pointercancel',drop)});
 
 /* ---------- picker + booking text ---------- */
@@ -338,10 +396,10 @@ var NAME={low:'a low fade',mid:'a mid fade',high:'a high fade',skin:'a skin fade
 function say(){
   [].forEach.call(D.querySelectorAll('#fadeChips button'),function(b){b.setAttribute('aria-pressed',b.dataset.fade===fade)});
   D.getElementById('fadeSay').textContent=SAY[fade];
-  cv.setAttribute('aria-label','Drawing of the side of a man\'s head with clippers beside it; drag them or pick a fade to cut '+NAME[fade]);
+  cv.setAttribute('aria-label','Drawing of the side of a man\'s head with clippers beside it; pick a fade, then drag the clippers up the side to cut '+NAME[fade]);
   var wa=window.SG&&window.SG.wa;if(wa)D.getElementById('fadeBook').href=wa('Hi Shanon, I\'d like to book a Skin Fade Haircut and Style (R190) as '+NAME[fade]+'. Which day and time suits you?');
 }
-D.getElementById('fadeChips').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;touched=true;stage.classList.add('touched');choose(b.dataset.fade)});
+D.getElementById('fadeChips').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;choose(b.dataset.fade)});
 D.getElementById('fadeGrow').addEventListener('click',function(){plan=null;regrow();CL.run=false;CL.x=REST.x;CL.y=REST.y;touched=false;idleT=0;stage.classList.remove('touched');kick()});
 say();
 
@@ -351,7 +409,7 @@ function size(){var w=Math.round(stage.clientWidth);if(!w||w===W)return;W=w;dpr=
 size();ready();
 addEventListener('resize',size);
 addEventListener('sg-theme',function(){base=null;dirty=true;render(performance.now(),0)});
-// scrolling the toy into view only wakes the idle hover; nothing is cut until the visitor drags or taps a chip
+// scrolling the toy into view only wakes the idle hover; nothing is cut until the visitor drags the clippers
 new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible){idleT=0;kick()}},{threshold:[0,.2]}).observe(stage);
-window.__fade={choose:choose,state:function(){return {fade:fade,plan:!!plan,cut:F.filter(function(f){return f.L<f.max-.001}).length,n:F.length,clip:{x:CL.x,y:CL.y}}}};
+window.__fade={pf:PF,F:function(){return F},choose:choose,state:function(){return {fade:fade,plan:!!plan,cut:F.filter(function(f){return f.L<f.max-.001}).length,n:F.length,clip:{x:CL.x,y:CL.y}}}};
 })();

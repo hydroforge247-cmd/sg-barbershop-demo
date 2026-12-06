@@ -303,7 +303,8 @@ var L=$('#loader');
 var Lc=$$('canvas',L),Lx=Lc.map(function(c){return c.getContext('2d')});
 var mono=new Image();mono.crossOrigin='anonymous';mono.src=A('img/mono-sm.webp');   // same fetch mode as the CSS masks and the preload
 var nPh=0,nA=1,stitch=null,progress=0,shown=0,t0=performance.now(),done=false,leaving=false;
-function lsize(){var dpr=Math.min(devicePixelRatio||1,2);Lc.forEach(function(c){c.width=Math.round(innerWidth*dpr);c.height=Math.round(innerHeight*dpr)});stitch=null}
+function lsize(){if(shown>=.985&&Lc[0].width)return;   // a phone toolbar resize after 100% must not shift the crest
+  var dpr=Math.min(devicePixelRatio||1,2);Lc.forEach(function(c){c.width=Math.round(innerWidth*dpr);c.height=Math.round(innerHeight*dpr)});stitch=null}
 lsize();addEventListener('resize',lsize);
 function makeStitch(W,Hh,mw,mh){
   // satin stitch: short slanted thread strokes filling the letter shapes, each with its own light and shadow
@@ -332,7 +333,8 @@ function drawLoader(t){
   if(L.style.display==='none')return;
   var night=isNight(),prevShown=shown;shown+=(progress-shown)*.08;
   // needle only moves while the stitching advances, then rests and fades (Arne 6 Dec: it kept waving after the writing stopped)
-  nPh+=Math.min(shown-prevShown,.02)*900;nA+=((shown<.985?1:0)-nA)*.12;if(progress>=1&&shown>.995)shown=1;
+  // r4: from 98.5% the needle is frozen in place and only fades; nothing moves up or down once the crest is done
+  if(shown<.985)nPh+=Math.min(shown-prevShown,.02)*900;nA+=((shown<.985?1:0)-nA)*.2;if(nA<.02)nA=0;if(progress>=1&&shown>.995)shown=1;
   $('#loaderNum').textContent=Math.round(shown*100);
   Lc.forEach(function(c,ci){
     var x=Lx[ci],W=c.width,Hh=c.height;x.setTransform(1,0,0,1,0,0);drawCloth(x,W,Hh,t,night);
