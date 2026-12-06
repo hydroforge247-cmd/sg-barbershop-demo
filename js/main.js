@@ -334,7 +334,7 @@ function drawLoader(t){
   var night=isNight(),prevShown=shown;shown+=(progress-shown)*.08;
   // needle only moves while the stitching advances, then rests and fades (Arne 6 Dec: it kept waving after the writing stopped)
   // r4: from 98.5% the needle is frozen in place and only fades; nothing moves up or down once the crest is done
-  if(shown<.985)nPh+=Math.min(shown-prevShown,.02)*900;nA+=((shown<.985?1:0)-nA)*.2;if(nA<.02)nA=0;if(progress>=1&&shown>.995)shown=1;
+  if(shown<.93)nPh+=Math.min((shown-prevShown)*140,.22);nA+=((shown<.93?1:0)-nA)*.25;if(nA<.02)nA=0;if(progress>=1&&shown>.995)shown=1;
   $('#loaderNum').textContent=Math.round(shown*100);
   Lc.forEach(function(c,ci){
     var x=Lx[ci],W=c.width,Hh=c.height;x.setTransform(1,0,0,1,0,0);drawCloth(x,W,Hh,t,night);
