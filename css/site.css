@@ -239,7 +239,7 @@ html.is-night .link-wa{color:#4cc985}
   background:radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,0))}
 html.is-night .fade-stage::before{background:radial-gradient(closest-side,rgba(233,201,143,.2),rgba(0,0,0,0))}
 .fade-stage canvas{position:relative;display:block;width:100%;touch-action:pan-y;
-  -webkit-mask:linear-gradient(90deg,transparent,#000 14%),linear-gradient(#000 82%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14%),linear-gradient(#000 82%,transparent);mask-composite:intersect}
+  -webkit-mask:linear-gradient(90deg,rgba(0,0,0,.55),#000 5%),linear-gradient(#000 82%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,rgba(0,0,0,.55),#000 5%),linear-gradient(#000 82%,transparent);mask-composite:intersect}
 @media (hover:hover) and (pointer:fine){.fade-stage canvas{cursor:grab}.fade-stage canvas:active{cursor:grabbing}}
 .clip-grip{position:absolute;left:0;top:0;width:96px;height:150px;border-radius:40px;touch-action:none;cursor:grab;z-index:2}
 .fade-hint{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);white-space:nowrap;margin:0;font:italic 15px "Bodoni Moda",serif;color:var(--ink);background:var(--cloth);padding:9px 16px;border-radius:999px;
@@ -508,5 +508,5 @@ html.is-night .signoff{background:linear-gradient(180deg,rgba(21,21,23,0),#15151
 
 /* the fade toy: "Clean shave." once a fade is finished */
 .fade-stage{position:relative}
-.clean-pop{position:absolute;left:50%;top:42%;translate:-50% -50%;scale:.8;opacity:0;pointer-events:none;z-index:5;padding:.55em 1.2em;border-radius:999px;background:#151313;color:#f4efe6;font:italic 500 clamp(20px,5vw,30px)/1 "Bodoni Moda",serif;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:opacity .35s,scale .45s cubic-bezier(.2,1.4,.4,1)}
+.clean-pop{white-space:nowrap;position:absolute;left:50%;top:42%;translate:-50% -50%;scale:.8;opacity:0;pointer-events:none;z-index:5;padding:.55em 1.2em;border-radius:999px;background:#151313;color:#f4efe6;font:italic 500 clamp(20px,5vw,30px)/1 "Bodoni Moda",serif;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:opacity .35s,scale .45s cubic-bezier(.2,1.4,.4,1)}
 .clean-pop.on{opacity:1;scale:1}

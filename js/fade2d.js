@@ -58,7 +58,9 @@ function build(){
 }
 
 /* ---------- soft shapes: draw far off-canvas, let the shadow (blurred) land in place. Works without ctx.filter ---------- */
-function soft(c,blur,col,fn){var m=c.getTransform(),off=c.canvas.width*3;c.save();c.setTransform(1,0,0,1,-off,0);c.transform(m.a,m.b,m.c,m.d,m.e,m.f);
+var HASF=(function(){try{var t=D.createElement('canvas').getContext('2d');t.filter='blur(2px)';return t.filter==='blur(2px)'}catch(_){return false}})();
+function soft(c,blur,col,fn){if(HASF){var q=c.getTransform();c.save();c.filter='blur('+Math.max(.25,blur*Math.hypot(q.a,q.b)/2).toFixed(2)+'px)';c.fillStyle=c.strokeStyle=col;fn(c);c.restore();return}
+  var m=c.getTransform(),off=c.canvas.width*3;c.save();c.setTransform(1,0,0,1,-off,0);c.transform(m.a,m.b,m.c,m.d,m.e,m.f);
   c.shadowColor=col;c.shadowBlur=Math.max(.5,blur*Math.hypot(m.a,m.b));c.shadowOffsetX=off;c.fillStyle=c.strokeStyle='#000';fn(c);c.restore()}
 
 /* ---------- skin, ear, neck, cape: painted once per size/theme ---------- */
@@ -290,11 +292,11 @@ function drawClipper(now){
 /* ---------- cutting: everything under the blade line comes down to the fade's length there ---------- */
 var bits=[],cutNow=false,PF={r:0,m:0,mm:0};   // PF: worst render / input-handler ms during a drag (QA reads it)
 function cutAt(x,y){
-  var ca=Math.cos(CL.a),sa=Math.sin(CL.a),hw=.1;
-  for(var gx=Math.floor((x-.105)/GS);gx<=Math.floor((x+.105)/GS);gx++)for(var gy=Math.floor((y-.105)/GS);gy<=Math.floor((y+.105)/GS);gy++){
+  var ca=Math.cos(CL.a),sa=Math.sin(CL.a),hw=.13;
+  for(var gx=Math.floor((x-.14)/GS);gx<=Math.floor((x+.14)/GS);gx++)for(var gy=Math.floor((y-.14)/GS);gy<=Math.floor((y+.14)/GS);gy++){
     var cell=SG[gx+','+gy];if(!cell)continue;
     for(var i=0;i<cell.length;i++){var f=cell[i],dx=f.x-x,dy=f.y-y,al=dx*ca+dy*sa,ac=-dx*sa+dy*ca;
-      if(Math.abs(al)>hw||ac<-.012||ac>.03)continue;
+      if(Math.abs(al)>hw||ac<-.022||ac>.045)continue;
       var t=target(f.h);if(f.L>t+1e-4){var gone=f.L-t,sb=strandBox(f);f.L=t;hairDirty=true;cutNow=true;
         if(DR){if(sb[0]<DR[0])DR[0]=sb[0];if(sb[1]<DR[1])DR[1]=sb[1];if(sb[2]>DR[2])DR[2]=sb[2];if(sb[3]>DR[3])DR[3]=sb[3]}else DR=sb;
         // cut hair sprays off the blade edge, then falls
@@ -318,8 +320,10 @@ var finished=false,lastChk=0,pop=null;
 function popHide(){if(pop)pop.classList.remove('on')}
 function checkDone(force){var n=performance.now();if(finished||(!force&&n-lastChk<250))return;lastChk=n;var todo=0,left=0;
   for(var i=0;i<SIDE.length;i++){var q=SIDE[i],t=target(q.h);if(t>=9||q.max<=t+.002)continue;todo++;if(q.L>t+.004)left++}
-  if(todo&&left/todo<.03){finished=true;if(!pop){pop=D.createElement('div');pop.className='clean-pop';pop.setAttribute('role','status');pop.textContent='Clean shave.';stage.appendChild(pop)}
+  if(todo&&left/todo<.08){finished=true;if(!pop){pop=D.createElement('div');pop.className='clean-pop';pop.setAttribute('role','status');pop.textContent='Clean shave.';stage.appendChild(pop)}
     pop.classList.add('on');try{if(navigator.vibrate)navigator.vibrate([20,60,20,60,40])}catch(_){}setTimeout(popHide,2200)}}
+var vibeT=0;function vibeOn(){if(muted||!navigator.vibrate)return;var p=[];for(var i=0;i<40;i++)p.push(22,14);try{navigator.vibrate(p)}catch(_){}clearInterval(vibeT);vibeT=setInterval(function(){if(drag)try{navigator.vibrate(p)}catch(_){}},1300)}
+function vibeOff(){clearInterval(vibeT);try{if(navigator.vibrate)navigator.vibrate(0)}catch(_){}}
 function regrow(){finished=false;popHide();grow={t0:performance.now(),from:F.map(function(q){return q.L})}}
 // a chip only chooses the fade and shows its guard line; it never cuts (Arne 7 Dec)
 function choose(f){plan=null;regrow();CL.run=false;CL.x=REST.x;CL.y=REST.y;fade=f;finished=false;popHide();guardT=performance.now();say();dirty=true;kick()}
@@ -369,7 +373,7 @@ function grab(e,fromCanvas){
   drag={id:e.pointerId,ox:fromCanvas?0:CL.x-p.x,oy:fromCanvas?0:CL.y-p.y};
   if(fromCanvas){CL.x=p.x;CL.y=p.y}
   try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
-  CL.run=true;CL.lift=0;cutNow=false;humOn();try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}kick();e.preventDefault();
+  CL.run=true;CL.lift=0;cutNow=false;humOn();vibeOn();kick();e.preventDefault();
 }
 grip.addEventListener('pointerdown',function(e){grab(e,false)});
 cv.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')grab(e,true)});   // a mouse can take them anywhere on the head
@@ -377,9 +381,9 @@ function move(e){if(!drag||e.pointerId!==drag.id)return;var m0=performance.now()
   // phones batch fast touch moves: cut along every coalesced sample, and sweep the whole path between them
   var es=e.getCoalescedEvents&&e.getCoalescedEvents();if(!es||!es.length)es=[e];
   cutNow=false;for(var i=0;i<es.length;i++){var p=toUnits(es[i]),nx=Math.max(-.05,Math.min(1.02,p.x+drag.ox)),ny=Math.max(.1,Math.min(1.06,p.y+drag.oy));sweep(CL.x,CL.y,nx,ny);CL.x=nx;CL.y=ny}
-  if(cutNow){cutNow=false;crunch();if(!drag.cut){drag.cut=true;try{if(navigator.vibrate)navigator.vibrate([30,30,22])}catch(_){}}}
+  if(cutNow){cutNow=false;crunch();drag.cut=true;}
   checkDone(false);var mt=performance.now()-m0;PF.mm+=mt;PF.m=Math.max(PF.m,mt);dirty=true;kick()}
-function drop(e){if(!drag||e.pointerId!==drag.id)return;drag=null;humOff();checkDone(true);runPlan([{x:REST.x,y:REST.y,cut:false,d:520}])}
+function drop(e){if(!drag||e.pointerId!==drag.id)return;drag=null;humOff();vibeOff();checkDone(true);runPlan([{x:REST.x,y:REST.y,cut:false,d:520}])}
 
 /* ---------- clipper sound: a quiet motor hum while held, only after the visitor grabs them (never autoplays) ---------- */
 var AC=null,hum=null,mot=[],crGain=null,lastCr=0,muted=false;try{muted=localStorage.getItem('sg-mute')==='1'}catch(_){}
