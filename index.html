@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en-ZA" class="is-loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SG Barbershop | Barber in Vanderbijlpark, SW5</title>
+<meta name="description" content="SG Barbershop, 43 Schumann St, SW5 Vanderbijlpark. Men's cuts, skin fades, beard trims, razor shaves and kids' cuts. Book on WhatsApp 076 312 7737 or Booksy.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f2ef">
+<meta property="og:title" content="SG Barbershop, Vanderbijlpark">
+<meta property="og:description" content="A cut above the rest. Cuts, fades, beards and razor shaves in SW5. Book on WhatsApp 076 312 7737.">
+<meta property="og:image" content="img/hero.webp">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/mono-sm.webp" type="image/webp">
+<link rel="preload" href="img/mono-sm.webp" as="image" fetchpriority="high" crossorigin>
+<link rel="preload" href="fonts/bebas.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* theme before first paint: ?theme= wins, then the saved choice, then SA clock (night 18:00-06:00) */
+(function(){var d=document.documentElement,t=null;try{t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('sg-theme')}catch(e){}
+if(t!=='night'&&t!=='day'){var h=+new Intl.DateTimeFormat('en-ZA',{hour:'numeric',hour12:false,timeZone:'Africa/Johannesburg'}).format(new Date())%24;t=(h>=18||h<6)?'night':'day'}
+if(t==='night')d.classList.add('is-night')})();
+</script>
+<link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BarberShop","name":"SG Barbershop","image":"img/hero.webp","telephone":"+27763127737",
+"address":{"@type":"PostalAddress","streetAddress":"43 Schumann Street, SW5","addressLocality":"Vanderbijlpark","postalCode":"1911","addressRegion":"Gauteng","addressCountry":"ZA"},
+"geo":{"@type":"GeoCoordinates","latitude":-26.7237688,"longitude":27.8293531},
+"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"17:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"08:00","closes":"13:00"}],
+"priceRange":"R30 - R450","sameAs":["https://www.facebook.com/p/SG-Barbershop-100063739882922/","https://sgbarbershop1.booksy.com/"],
+"description":"Grooming shop for men in Vanderbijlpark: beard grooming, men's cuts and styles, face and head shaves, kids' cuts."}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-half l"><canvas></canvas></div>
+  <div class="loader-half r"><canvas></canvas></div>
+  <div class="loader-ticket"><span class="loader-num" id="loaderNum">0</span><span class="loader-pc">%</span><em>stitching the SG crest</em></div>
+</div>
+
+<div class="tape" aria-hidden="true"><i id="tapeFill"></i></div>
+<canvas class="cloth" id="cloth" aria-hidden="true"></canvas>
+
+<header class="top" id="top">
+  <a class="label" href="#hero" aria-label="SG Barbershop, back to the top">
+    <span class="label-mono" aria-hidden="true"></span>
+    <span class="label-word" aria-hidden="true"></span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#ladies">The ladies</a><a href="#prices">Prices</a><a href="#fade">Your fade</a><a href="#work">The work</a><a href="#visit">Visit</a>
+  </nav>
+  <div class="top-act">
+    <button class="swatch" id="themeBtn" type="button" aria-label="Switch to evening"><span class="swatch-cloth" aria-hidden="true"></span><span class="swatch-word" id="themeWord">Evening</span></button>
+    <a class="btn btn-wa wa-top" href="https://wa.me/27763127737?text=Hi%20Shanon%2C%20I%27d%20like%20to%20book%20at%20SG%20Barbershop." target="_blank" rel="noopener"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a9.3 9.3 0 0 0-8 14.1L3 21.4l4.8-1.1A9.3 9.3 0 1 0 12 2.6Zm0 1.7a7.6 7.6 0 1 1-3.9 14.1l-.3-.2-2.6.6.6-2.5-.2-.3A7.6 7.6 0 0 1 12 4.3Zm-3.2 3.6c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.7 1.1 2.9c.2.2 2 3.1 4.9 4.2 2.4.9 2.9.8 3.4.7.5 0 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4l-.4-.3-2-.9c-.3-.1-.5-.2-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.5-.5.3-.5v-.5l-.9-2.2c-.2-.5-.5-.5-.7-.5h-.6Z"/></svg><span>WhatsApp</span></a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drop"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span><span class="menu-word">Menu</span></button>
+  </div>
+</header>
+
+<div class="drop" id="drop" inert>
+  <nav aria-label="Menu">
+    <a href="#ladies">The ladies</a><a href="#prices">Prices</a><a href="#fade">Your fade</a><a href="#work">The work</a><a href="#word">Reviews</a><a href="#visit">Visit &amp; hours</a>
+  </nav>
+  <p class="drop-foot">43 Schumann St, SW5 &middot; <a href="tel:+27763127737">076 312 7737</a></p>
+</div>
+
+<main id="main">
+
+<section class="hero" id="hero" aria-labelledby="h1">
+  <p class="kicker"><span class="dot-open" id="openDot"></span><span id="openNow">SG Barbershop &middot; SW5, Vanderbijlpark</span></p>
+  <h1 id="h1"><span class="hair-line" id="hairLine"><span class="hw">A cut</span><br class="br-ph"> <span class="hw">above</span><canvas class="hair" id="hairCanvas" aria-hidden="true"></canvas></span> <span class="rest">the rest.</span></h1>
+  <p class="hair-hint" id="hairHint" aria-hidden="true">Run a finger through it</p>
+  <div class="hero-foot">
+    <p class="lede">Men&#39;s cuts, skin fades, beards and straight-razor shaves at 43&nbsp;Schumann Street, by four ladies who take their time with every man in the chair.</p>
+    <div class="hero-cta">
+      <a class="btn btn-wa" href="https://wa.me/27763127737?text=Hi%20Shanon%2C%20I%27d%20like%20to%20book%20at%20SG%20Barbershop." target="_blank" rel="noopener"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg><span>Book on WhatsApp</span></a>
+      <a class="text-link" href="https://sgbarbershop1.booksy.com/" target="_blank" rel="noopener">or book on Booksy</a>
+    </div>
+    <ul class="proof" aria-label="Ratings">
+      <li><b>5.0</b><span>Booksy, 748 reviews</span></li>
+      <li><b>4.9</b><span>Google, 71 reviews</span></li>
+      <li><b>100%</b><span>recommend on Facebook (5 reviews)</span></li>
+    </ul>
+    <p class="fine">Ratings as shown on Booksy, Google and Facebook on 1 and 3 December 2026.</p>
+  </div>
+</section>
+
+<section class="ladies" id="ladies" aria-labelledby="h-ladies">
+  <div class="sec-head">
+    <p class="kicker cut">Gentlemen only, ladies at the chairs</p>
+    <h2 id="h-ladies" class="cut">The ladies of SG</h2>
+    <p class="sec-lede cut">Ask anyone who has sat here and they mention the same three things: the welcome, the cup of coffee while you wait, and how carefully the work is done. Book with whoever you like.</p>
+  </div>
+  <div class="ladies-grid">
+    <figure class="owner">
+      <div class="owner-photo cut"><img src="img/hero.webp" width="1600" height="1068" alt="Shanon Van Stryp cutting a client's hair at SG Barbershop (black and white)" loading="lazy"></div>
+      <figcaption><b>Shanon Van Stryp</b><span>Owner. Her name and number are on the logo.</span><a class="link-wa" href="https://wa.me/27763127737?text=Hi%20Shanon%2C%20I%27d%20like%20to%20book%20with%20you." target="_blank" rel="noopener">Book with Shanon</a></figcaption>
+    </figure>
+    <ul class="team">
+      <li class="lady"><div class="lady-photo cut"><img src="img/team-shanon.webp" width="640" height="640" alt="Shanon Van Stryp, owner and barber" loading="lazy"></div><h3>Shanon</h3><p>Owner, barber</p></li>
+      <li class="lady"><div class="lady-photo cut"><img src="img/team-alicha.webp" width="640" height="640" alt="Alicha Van Der Merwe, barber" loading="lazy"></div><h3>Alicha</h3><p>Van Der Merwe &middot; barber</p><a class="link-wa" href="https://wa.me/27763127737?text=Hi%2C%20I%27d%20like%20to%20book%20with%20Alicha%20at%20SG%20Barbershop." target="_blank" rel="noopener">Book with Alicha</a></li>
+      <li class="lady"><div class="lady-photo cut"><img src="img/team-caty.webp" width="640" height="640" alt="Caty Lottering, barber" loading="lazy"></div><h3>Caty</h3><p>Lottering &middot; barber</p><a class="link-wa" href="https://wa.me/27763127737?text=Hi%2C%20I%27d%20like%20to%20book%20with%20Caty%20at%20SG%20Barbershop." target="_blank" rel="noopener">Book with Caty</a></li>
+      <li class="lady"><div class="lady-photo cut"><img src="img/team-nadia.webp" width="640" height="640" alt="Nadia Munro, barber" loading="lazy"></div><h3>Nadia</h3><p>Munro &middot; barber</p><a class="link-wa" href="https://wa.me/27763127737?text=Hi%2C%20I%27d%20like%20to%20book%20with%20Nadia%20at%20SG%20Barbershop." target="_blank" rel="noopener">Book with Nadia</a></li>
+    </ul>
+  </div>
+  <p class="fine">Team as listed on SG Barbershop's Booksy page, 1 December 2026. Job titles to be confirmed by Shanon.</p>
+</section>
+
+<section class="book" id="prices" aria-labelledby="h-book">
+  <div class="sec-head">
+    <p class="kicker cut">Every service, every price</p>
+    <h2 id="h-book" class="cut">Book your visit</h2>
+    <p class="sec-lede cut">Add what you'd like. Your appointment fills up minute by minute, adds up the price, and writes the WhatsApp message for you.</p>
+  </div>
+  <div class="book-grid">
+    <div class="menu" id="menuList"><!-- filled from PRICES in main.js; the short list is below for no-JS and Google --></div>
+    <noscript><p>Prices: Haircut and Style R180, Skin Fade Haircut and Style R190, Haircut and Beardtrim R280, Beard Trim and Shape R130, Kid's Cut R110. Full list on Booksy.</p></noscript>
+    <aside class="appt" id="appt" aria-label="Your appointment">
+      <p class="appt-k">Your appointment</p>
+      <div class="appt-bar" aria-hidden="true"><div class="appt-blocks" id="apptBlocks"></div></div>
+      <div class="appt-scale" aria-hidden="true"><span>0</span><span>30</span><span>60</span><span>90</span><span id="apptMax">120 min</span></div>
+      <p class="appt-sum"><b id="sumPrice">R0</b><span id="sumTime" aria-live="polite">Nothing added yet</span></p>
+      <p class="appt-list" id="sumList"></p>
+      <a class="btn btn-wa" id="sendFit" href="https://wa.me/27763127737" target="_blank" rel="noopener"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg><span>Book on WhatsApp</span></a>
+    </aside>
+  </div>
+  <p class="fine">Prices and times as listed on SG Barbershop's Booksy page on 1 December 2026. "From" prices depend on hair length. Gift cards and packages are on <a href="https://sgbarbershop1.booksy.com/" target="_blank" rel="noopener">Booksy</a>.</p>
+</section>
+
+<section class="fade-sec" id="fade" aria-labelledby="h-fade">
+  <div class="fade-head">
+    <p class="kicker cut">Not sure what to ask for?</p>
+    <h2 id="h-fade" class="cut">Choose your fade</h2>
+    <p class="sec-lede">Pick a fade and watch the clippers do it, or take the clippers yourself and run them up the side of his head.</p>
+  </div>
+  <div class="fade-stage" id="fadeStage">
+    <canvas id="fadeCanvas" role="img" aria-label="Drawing of the side of a man&apos;s head with clippers beside it"></canvas>
+    <div class="clip-grip" id="clipGrip" aria-hidden="true"></div>
+    <p class="fade-hint" id="fadeHint" aria-hidden="true">Drag the clippers up the side</p>
+  </div>
+  <div class="fade-pick">
+    <fieldset class="chips" id="fadeChips"><legend>Your fade</legend>
+      <button type="button" data-fade="low" aria-pressed="false">Low</button><button type="button" data-fade="mid" aria-pressed="true">Mid</button><button type="button" data-fade="high" aria-pressed="false">High</button><button type="button" data-fade="skin" aria-pressed="false">Skin</button>
+    </fieldset>
+    <p class="fade-say" id="fadeSay">Mid fade: short at the neck, blended up to the middle of the side.</p>
+    <div class="fade-act">
+      <a class="btn btn-wa" id="fadeBook" href="https://wa.me/27763127737" target="_blank" rel="noopener"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg><span>Book this fade, R190</span></a>
+      <button type="button" class="text-link" id="fadeGrow">Grow it back</button>
+    </div>
+    <p class="fine">Skin Fade Haircut and Style, R190, 30 min (Booksy, 1 Dec 2026). The head is a drawing, not a client.</p>
+  </div>
+</section>
+
+<section class="work" id="work" aria-labelledby="h-work">
+  <div class="work-head">
+    <p class="kicker cut">The catalogue</p>
+    <h2 id="h-work" class="cut">Fresh out <em>the chair</em></h2>
+    <p class="sec-lede cut">Real clients from SG's own Facebook and Booksy pages: fades, beards, young gents and wedding parties. Flick through the prints, or pick one from the sheet.</p>
+  </div>
+  <div class="prints">
+    <div class="stack" id="stack" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Work photos"></div>
+    <div class="stack-ctl">
+      <button type="button" class="key key-arw" id="workPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/><path class="thread" d="M19 4.5 11.5 12l7.5 7.5"/></svg></button>
+      <div class="stack-meta"><p class="stack-cap" id="stackCap" aria-live="polite"></p><div class="combbar" aria-hidden="true"><i id="workFill"></i></div></div>
+      <button type="button" class="key key-arw" id="workNext" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/><path class="thread" d="M5 4.5 12.5 12 5 19.5"/></svg></button>
+    </div>
+    <ul class="sheet" id="sheet" aria-label="All photos"></ul>
+  </div>
+</section>
+
+<section class="word" id="word" aria-labelledby="h-word">
+  <div class="word-in">
+    <p class="kicker cut">Word of mouth</p>
+    <h2 id="h-word" class="cut">What the men say</h2>
+    <div class="quotes">
+      <figure class="q q-big"><blockquote>"Once again a super excellent experience with the most friendiest ladies and a nice cup of coffee. Guys do not miss out on this."</blockquote><figcaption>Japie, Haircut and Style with Shanon &middot; Booksy, 27 Nov 2026</figcaption></figure>
+      <figure class="q"><blockquote>"Sjo really such a amazing shave! Lots of care and attention to detail!"</blockquote><figcaption>Danie, Straight Razor Shave with Alicha &middot; Booksy, 26 Nov 2026</figcaption></figure>
+      <figure class="q"><blockquote>"Excellent service. Very friendly staff, even brought coffee while I was waiting. These little things makes all the difference."</blockquote><figcaption>Schalk Visser &middot; Google review</figcaption></figure>
+      <figure class="q"><blockquote>"It was amazing - the salon staff are all so welcoming and talented! To me it felt like a mini holiday!"</blockquote><figcaption>Danie, Haircut and Style with Shanon &middot; Booksy, 26 Nov 2026</figcaption></figure>
+      <figure class="q"><blockquote>"Very professional, always friendly. Simply the best."</blockquote><figcaption>Niel, Haircut and Style with Shanon &middot; Booksy, 17 Nov 2026</figcaption></figure>
+    </div>
+    <p class="score"><b>5.0</b> on Booksy from 748 reviews &middot; <b>4.9</b> on Google from 71</p>
+    <p class="fine">Quoted word for word from Booksy and Google. 739 of 748 Booksy reviews are five stars (1 December 2026).</p>
+  </div>
+</section>
+
+<section class="visit" id="visit" aria-labelledby="h-visit">
+  <div class="visit-grid">
+    <div class="visit-words">
+      <p class="kicker cut">Come in</p>
+      <h2 id="h-visit" class="cut">43 Schumann Street, SW5</h2>
+      <p class="sec-lede">Vanderbijlpark, 1911. Parking space, accessible for people with disabilities, and child friendly (as listed on Booksy).</p>
+      <p class="status" id="status"></p>
+      <ol class="week" aria-label="Opening hours">
+        <li data-d="2" style="--h:1"><span class="wk-bar"></span><b>Tue</b><span>08:00<br>17:00</span></li>
+        <li data-d="3" style="--h:1"><span class="wk-bar"></span><b>Wed</b><span>08:00<br>17:00</span></li>
+        <li data-d="4" style="--h:1"><span class="wk-bar"></span><b>Thu</b><span>08:00<br>17:00</span></li>
+        <li data-d="5" style="--h:1"><span class="wk-bar"></span><b>Fri</b><span>08:00<br>17:00</span></li>
+        <li data-d="6" style="--h:.556"><span class="wk-bar"></span><b>Sat</b><span>08:00<br>13:00</span></li>
+        <li data-d="0" style="--h:0"><span class="wk-bar"></span><b>Sun</b><span>Closed</span></li>
+        <li data-d="1" style="--h:0"><span class="wk-bar"></span><b>Mon</b><span>Closed</span></li>
+      </ol>
+      <p class="fine">Hours from Google and Booksy, December 2026. The bars are the length of each day. Bookings are best: WhatsApp or Booksy.</p>
+      <div class="visit-cta">
+        <a class="btn btn-wa" href="https://wa.me/27763127737?text=Hi%20Shanon%2C%20I%27d%20like%20to%20book%20at%20SG%20Barbershop." target="_blank" rel="noopener"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg><span>WhatsApp 076 312 7737</span></a>
+        <a class="btn btn-line" href="https://www.google.com/maps/dir/?api=1&amp;destination=-26.7237688,27.8293531" target="_blank" rel="noopener"><span>Directions</span></a>
+      </div>
+    </div>
+    <div class="map cut" id="map">
+      <div class="map-cover">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7Zm0 4.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6Z"/></svg>
+        <p><b>SG Barbershop</b><br>43 Schumann St, SW5, Vanderbijlpark</p>
+        <button type="button" class="btn btn-line" id="mapBtn"><span>Show the map</span></button>
+        <p class="fine">The map loads from Google only when you tap, and Google may set cookies.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="signoff" aria-label="Contact and legal">
+  <span class="so-mono" aria-hidden="true"></span>
+  <div class="so-in">
+    <p class="so-big">Your next cut,<br><em>signed by SG.</em></p>
+    <div class="so-cta">
+      <a class="btn btn-wa" href="https://wa.me/27763127737?text=Hi%20Shanon%2C%20I%27d%20like%20to%20book%20at%20SG%20Barbershop." target="_blank" rel="noopener"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg><span>Book on WhatsApp</span></a>
+      <a class="btn btn-line" href="https://sgbarbershop1.booksy.com/" target="_blank" rel="noopener"><span>Book on Booksy</span></a>
+    </div>
+    <div class="so-cols">
+      <address><b>SG Barbershop</b><br>43 Schumann St, SW5<br>Vanderbijlpark, 1911<br><a href="tel:+27763127737">076 312 7737</a> (Shanon)</address>
+      <p><b>Hours</b><br>Tue-Fri 08:00-17:00<br>Sat 08:00-13:00<br>Sun &amp; Mon closed</p>
+      <p class="so-links"><b>Find us</b><br><a href="https://www.facebook.com/p/SG-Barbershop-100063739882922/" target="_blank" rel="noopener">Facebook</a><br><a href="https://sgbarbershop1.booksy.com/" target="_blank" rel="noopener">Booksy</a><br><a href="https://www.google.com/maps/dir/?api=1&amp;destination=-26.7237688,27.8293531" target="_blank" rel="noopener">Google Maps</a></p>
+    </div>
+    <span class="so-sig" role="img" aria-label="Shanon's handwritten number from the SG logo: Shanon, 076 312 7737"></span>
+    <p class="popia"><b>Privacy (POPIA):</b> this site stores nothing about you and sets no cookies. Your day/evening choice is kept only in your own browser. WhatsApp messages and Booksy bookings go straight to SG Barbershop through those services. The map loads from Google only after you tap it.</p>
+    <p class="credit">Demo preview &middot; Photos from SG Barbershop's own Facebook and Booksy pages &middot; Website by <b>NFC Software Solutions</b></p>
+  </div>
+</footer>
+
+<div class="bar" id="bar">
+  <a class="bar-wa" href="https://wa.me/27763127737?text=Hi%20Shanon%2C%20I%27d%20like%20to%20book%20at%20SG%20Barbershop." target="_blank" rel="noopener"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
+  <a href="#prices">Prices</a>
+</div>
+<div class="pill" id="pill" aria-hidden="true">
+  <a class="pill-sum" href="#appt"><b id="pillPrice">R0</b><span id="pillTime"></span></a>
+  <a class="pill-send" id="pillSend" href="https://wa.me/27763127737" target="_blank" rel="noopener" tabindex="-1"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg>Send</a>
+</div>
+
+<dialog class="viewer" id="viewer" aria-label="Photo viewer">
+  <img id="viewerImg" alt="">
+  <p id="viewerCap"></p>
+  <button type="button" class="key key-arw v-prev" id="vPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/><path class="thread" d="M19 4.5 11.5 12l7.5 7.5"/></svg></button>
+  <button type="button" class="key key-arw v-next" id="vNext" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/><path class="thread" d="M5 4.5 12.5 12 5 19.5"/></svg></button>
+  <button type="button" class="key v-close" id="vClose" aria-label="Close">Close</button>
+</dialog>
+
+<div class="clipper" id="clipper" aria-hidden="true"><svg class="clipper-head" id="clipHead"></svg><canvas id="clipHairs"></canvas></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wa" viewBox="0 0 24 24"><path d="M12 2.6a9.3 9.3 0 0 0-8 14.1L3 21.4l4.8-1.1A9.3 9.3 0 1 0 12 2.6Zm0 1.7a7.6 7.6 0 1 1-3.9 14.1l-.3-.2-2.6.6.6-2.5-.2-.3A7.6 7.6 0 0 1 12 4.3Zm-3.2 3.6c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.7 1.1 2.9c.2.2 2 3.1 4.9 4.2 2.4.9 2.9.8 3.4.7.5 0 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4l-.4-.3-2-.9c-.3-.1-.5-.2-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.5-.5.3-.5v-.5l-.9-2.2c-.2-.5-.5-.5-.7-.5h-.6Z"/></symbol></svg>
+
+<script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
+<script src="js/main.js"></script>
+<script type="module" src="js/hero-hair.js"></script>
+<script src="js/fade2d.js"></script>
+</body>
+</html>
