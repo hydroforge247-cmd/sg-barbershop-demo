@@ -40,7 +40,7 @@ function build(){
   F=[];GRID={};SG={};SIDE=[];TOP=[];rs=7;var sp=W<600?.0052:.0044;
   for(var v=SK.y-SK.ry;v<1;v+=sp)for(var u=-.02;u<SK.x+SK.rx;u+=sp){
     var x=u+(rnd()-.5)*sp*.9,y=v+(rnd()-.5)*sp*.9;if(!inSkull(x,y))continue;var b=hb(x);if(y>b)continue;
-    var h=(b-y)/Math.max(.05,b-RIDGE),top=h>=1;
+    var bl=Math.min(b,.8),h=Math.max(0,(bl-y)/Math.max(.05,bl-RIDGE)),top=h>=1;   // level fade line round to the back (the back hairline sits much lower)
     // the hairline thins out: the last few millimetres grow sparser, as on a real head
     if(b-y<.012&&rnd()>(b-y)/.012*.8+.2)continue;
     // side hair lies down and back; it turns to lie forward over the top
@@ -76,8 +76,6 @@ function drawSkin(c){
   var bk=c.createLinearGradient(.45,0,.95,0);bk.addColorStop(0,'rgba(84,40,28,0)');bk.addColorStop(1,'rgba(84,40,28,.42)');c.fillStyle=bk;c.fillRect(.4,.1,.6,1.05);
   // under the jaw: the neck sits in the jaw's shadow, with a warm subsurface edge where light turns to shade
   soft(c,.03,'rgba(84,36,24,.42)',function(c){c.beginPath();c.moveTo(.33,.80);c.quadraticCurveTo(.16,.88,-.12,.95);c.lineTo(-.12,1.2);c.lineTo(.5,1.2);c.lineTo(.46,.9);c.closePath();c.fill()});
-  soft(c,.02,'rgba(200,92,70,.1)',function(c){c.lineWidth=.025;c.beginPath();c.moveTo(.32,.795);c.quadraticCurveTo(.16,.875,-.1,.945);c.stroke()});
-  soft(c,.012,'rgba(255,228,206,.3)',function(c){c.lineWidth=.014;c.beginPath();c.moveTo(.30,.772);c.quadraticCurveTo(.15,.848,-.1,.912);c.stroke()});   // lit jaw edge
   // the neck muscle running from behind the ear down to the collarbone catches a soft light; a groove in front of it
   soft(c,.04,'rgba(255,226,204,.12)',function(c){c.lineWidth=.06;c.beginPath();c.moveTo(.38,.81);c.quadraticCurveTo(.33,.92,.25,1.06);c.stroke()});
   soft(c,.04,'rgba(96,44,30,.13)',function(c){c.lineWidth=.035;c.beginPath();c.moveTo(.32,.84);c.quadraticCurveTo(.26,.94,.17,1.05);c.stroke()});
@@ -316,9 +314,15 @@ function drawBits(dt){
 /* ---------- motion: clippers back to rest after a drag, idle hover, regrowth ---------- */
 var REST={x:.88,y:.86},plan=null,grow=null,touched=false,idleT=0,guardT=-1e9;
 function runPlan(P){plan={P:P,i:0,t0:performance.now(),from:{x:CL.x,y:CL.y}};CL.run=false;buzz=false;kick()}
-function regrow(){grow={t0:performance.now(),from:F.map(function(q){return q.L})}}
+var finished=false,lastChk=0,pop=null;
+function popHide(){if(pop)pop.classList.remove('on')}
+function checkDone(force){var n=performance.now();if(finished||(!force&&n-lastChk<250))return;lastChk=n;var todo=0,left=0;
+  for(var i=0;i<SIDE.length;i++){var q=SIDE[i],t=target(q.h);if(t>=9||q.max<=t+.002)continue;todo++;if(q.L>t+.004)left++}
+  if(todo&&left/todo<.03){finished=true;if(!pop){pop=D.createElement('div');pop.className='clean-pop';pop.setAttribute('role','status');pop.textContent='Clean shave.';stage.appendChild(pop)}
+    pop.classList.add('on');try{if(navigator.vibrate)navigator.vibrate([20,60,20,60,40])}catch(_){}setTimeout(popHide,2200)}}
+function regrow(){finished=false;popHide();grow={t0:performance.now(),from:F.map(function(q){return q.L})}}
 // a chip only chooses the fade and shows its guard line; it never cuts (Arne 7 Dec)
-function choose(f){fade=f;guardT=performance.now();say();dirty=true;kick()}
+function choose(f){plan=null;regrow();CL.run=false;CL.x=REST.x;CL.y=REST.y;fade=f;finished=false;popHide();guardT=performance.now();say();dirty=true;kick()}
 function drawGuard(now){ // where the chosen fade blends out: a fine chalk line across the side of the head
   var a=Math.max(0,1-(now-guardT)/3200)*.85;if(drag)a=Math.max(a,.3);if(a<=0)return;var s=Math.min(1,FADES[fade].s);
   cx.save();cx.globalAlpha=a;cx.lineCap='round';cx.setLineDash([.012,.009]);cx.beginPath();
@@ -374,8 +378,8 @@ function move(e){if(!drag||e.pointerId!==drag.id)return;var m0=performance.now()
   var es=e.getCoalescedEvents&&e.getCoalescedEvents();if(!es||!es.length)es=[e];
   cutNow=false;for(var i=0;i<es.length;i++){var p=toUnits(es[i]),nx=Math.max(-.05,Math.min(1.02,p.x+drag.ox)),ny=Math.max(.1,Math.min(1.06,p.y+drag.oy));sweep(CL.x,CL.y,nx,ny);CL.x=nx;CL.y=ny}
   if(cutNow){cutNow=false;crunch();if(!drag.cut){drag.cut=true;try{if(navigator.vibrate)navigator.vibrate([30,30,22])}catch(_){}}}
-  var mt=performance.now()-m0;PF.mm+=mt;PF.m=Math.max(PF.m,mt);dirty=true;kick()}
-function drop(e){if(!drag||e.pointerId!==drag.id)return;drag=null;humOff();runPlan([{x:REST.x,y:REST.y,cut:false,d:520}])}
+  checkDone(false);var mt=performance.now()-m0;PF.mm+=mt;PF.m=Math.max(PF.m,mt);dirty=true;kick()}
+function drop(e){if(!drag||e.pointerId!==drag.id)return;drag=null;humOff();checkDone(true);runPlan([{x:REST.x,y:REST.y,cut:false,d:520}])}
 
 /* ---------- clipper sound: a quiet motor hum while held, only after the visitor grabs them (never autoplays) ---------- */
 var AC=null,hum=null,mot=[],crGain=null,lastCr=0,muted=false;try{muted=localStorage.getItem('sg-mute')==='1'}catch(_){}

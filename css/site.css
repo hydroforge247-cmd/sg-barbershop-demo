@@ -505,3 +505,8 @@ html.is-night .signoff{background:linear-gradient(180deg,rgba(21,21,23,0),#15151
   .menu-btn{padding:0 13px}
   .lady h3{font-size:23px}
 }
+
+/* the fade toy: "Clean shave." once a fade is finished */
+.fade-stage{position:relative}
+.clean-pop{position:absolute;left:50%;top:42%;translate:-50% -50%;scale:.8;opacity:0;pointer-events:none;z-index:5;padding:.55em 1.2em;border-radius:999px;background:#151313;color:#f4efe6;font:italic 500 clamp(20px,5vw,30px)/1 "Bodoni Moda",serif;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:opacity .35s,scale .45s cubic-bezier(.2,1.4,.4,1)}
+.clean-pop.on{opacity:1;scale:1}
